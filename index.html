@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delicias del Puerto | Best Delivery - Templo del Sabor</title>
+    <!-- Tailwind CSS para diseño moderno y web responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome para íconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#162845',
+                            900: '#0F1C30',
+                            950: '#091220',
+                        },
+                        gold: {
+                            400: '#FBBF24',
+                            500: '#F59E0B',
+                            600: '#D97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-amber-500 selection:text-white pb-28 overflow-x-hidden">
+
+    <!-- ===================================================================== -->
+    <!-- CABECERA / MARCA (RESPONSIVE)                                         -->
+    <!-- ===================================================================== -->
+    <header class="bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white shadow-lg relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 opacity-5 pointer-events-none text-9xl">
+            <i class="fa-solid fa-anchor"></i>
+        </div>
+
+        <div class="max-w-lg sm:max-w-2xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-5 sm:pt-6 pb-5 relative z-10">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-amber-400 font-semibold tracking-wider uppercase mb-3">
+                <span class="flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    Recibiendo Pedidos
+                </span>
+                <span id="ui-slogan-top">Salud • Fe • Propósito 888</span>
+            </div>
+
+            <div class="flex items-center gap-3.5 sm:gap-4">
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-navy-950 shadow-md shrink-0">
+                    <i class="fa-solid fa-anchor text-2xl sm:text-3xl"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 id="ui-brand-name" class="text-xl sm:text-3xl font-black tracking-tight leading-none text-white">
+                        DELICIAS DEL PUERTO
+                    </h1>
+                    <p id="ui-brand-subtitle" class="text-amber-400 font-semibold text-xs sm:text-sm mt-1.5 flex flex-wrap items-center gap-1.5">
+                        <span>Best Delivery</span>
+                        <span class="text-slate-500">•</span>
+                        <span class="text-slate-200 font-normal italic">Templo del Sabor</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-4 bg-white/10 backdrop-blur-xs border border-white/15 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+                <div class="flex items-center gap-2 text-slate-100">
+                    <i class="fa-regular fa-clock text-amber-400 text-sm"></i>
+                    <span>Entregas (<span id="ui-shift-label-inline" class="font-semibold text-amber-300">Almuerzo</span>): <strong id="ui-delivery-hours" class="text-white">13:30 a 14:30 hrs.</strong></span>
+                </div>
+                <a id="ui-direct-wa-link" href="https://wa.me/56994011174" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 font-semibold flex items-center gap-1 shrink-0">
+                    <i class="fa-brands fa-whatsapp text-sm"></i> Dudas
+                </a>
+            </div>
+
+            <!-- Selector de Turno: Almuerzo vs Tarde -->
+            <div class="mt-3 grid grid-cols-2 gap-1.5 bg-navy-950/70 p-1 rounded-xl border border-white/10" role="tablist" aria-label="Seleccionar turno">
+                <button id="shift-tab-lunch" type="button" onclick="switchShift('lunch')" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-amber-500 text-navy-950 shadow-xs">
+                    <i class="fa-solid fa-sun"></i>
+                    <span>Turno Almuerzo</span>
+                </button>
+                <button id="shift-tab-evening" type="button" onclick="switchShift('evening')" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-burger"></i>
+                    <span>Carta Tarde</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- FECHA DEL MENÚ / CARTA & CATEGORÍAS                                   -->
+    <!-- ===================================================================== -->
+    <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
+        <div class="max-w-lg sm:max-w-2xl lg:max-w-4xl mx-auto px-4 sm:px-6 py-2.5">
+            <div class="flex items-center justify-between mb-2 gap-2">
+                <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wide flex items-center gap-1.5 truncate">
+                    <i class="fa-solid fa-utensils shrink-0"></i>
+                    <span id="ui-menu-date" class="truncate">MENÚS DÍA DE HOY</span>
+                </span>
+                <span id="ui-menu-date-note" class="text-[11px] font-medium text-slate-400 shrink-0">Stock limitado</span>
+            </div>
+
+            <div id="category-tabs" class="flex sm:flex-wrap gap-1.5 sm:gap-2 overflow-x-auto sm:overflow-visible no-scrollbar pb-0.5">
+                <!-- Generadas dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LISTADO DE PLATOS (GRID RESPONSIVE)                                   -->
+    <!-- ===================================================================== -->
+    <main class="max-w-lg sm:max-w-2xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-5 space-y-6">
+        <div id="menu-container" class="space-y-6">
+            <!-- Secciones y tarjetas generadas dinámicamente -->
+        </div>
+
+        <!-- Zonas de Delivery -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-extrabold text-navy-900 uppercase tracking-wide flex items-center gap-2">
+                    <i class="fa-solid fa-motorcycle text-amber-500"></i>
+                    Valores de Delivery
+                </h2>
+                <span class="text-xs text-slate-500">Se suma al finalizar</span>
+            </div>
+            <div id="zones-summary-list" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 text-xs">
+                <!-- Se llena dinámicamente -->
+            </div>
+        </section>
+
+        <!-- Pie de página -->
+        <footer class="pt-3 pb-8 text-center space-y-4">
+            <div class="flex justify-center gap-4">
+                <a id="ui-ig-link" href="https://www.instagram.com/deliciasdelpuerto/" target="_blank" rel="noopener noreferrer" class="w-11 h-11 rounded-full bg-white border border-slate-200 shadow-xs flex items-center justify-center text-pink-600 hover:bg-pink-50 transition" aria-label="Instagram">
+                    <i class="fa-brands fa-instagram text-xl"></i>
+                </a>
+                <a id="ui-fb-link" href="https://www.facebook.com/ElPortenioVip" target="_blank" rel="noopener noreferrer" class="w-11 h-11 rounded-full bg-white border border-slate-200 shadow-xs flex items-center justify-center text-blue-600 hover:bg-blue-50 transition" aria-label="Facebook">
+                    <i class="fa-brands fa-facebook-f text-lg"></i>
+                </a>
+                <a id="ui-wa-footer-link" href="https://wa.me/56994011174" target="_blank" rel="noopener noreferrer" class="w-11 h-11 rounded-full bg-white border border-slate-200 shadow-xs flex items-center justify-center text-emerald-600 hover:bg-emerald-50 transition" aria-label="WhatsApp">
+                    <i class="fa-brands fa-whatsapp text-xl"></i>
+                </a>
+            </div>
+            <div class="text-xs text-slate-500 space-y-1">
+                <p id="ui-footer-slogan" class="font-bold text-navy-900">¡GOOD FOOD – TEMPLO DEL SABOR!</p>
+                <p id="ui-footer-phone">Pedidos y consultas: +56 9 9401 1174</p>
+            </div>
+            <div class="pt-2">
+                <button type="button" onclick="openAdminModal()" class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 hover:text-navy-900 bg-slate-200/70 hover:bg-slate-200 px-3.5 py-1.5 rounded-full transition">
+                    <i class="fa-solid fa-lock"></i> Administrar Menú / Carta
+                </button>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE ACCESO ADMINISTRADOR (PIN / CONTRASEÑA)                    -->
+    <!-- ===================================================================== -->
+    <div id="admin-auth-modal" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeAdminAuthModal()" class="fixed inset-0 bg-navy-950/80 backdrop-blur-xs"></div>
+        <div class="fixed inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center sm:p-4 pointer-events-none">
+            <div class="bg-white w-full max-w-sm rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden pointer-events-auto animate-slide-up border border-slate-200">
+                <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+                            <i class="fa-solid fa-key"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-black">Acceso Administrador</h3>
+                            <p class="text-[11px] text-slate-300">Solo personal autorizado</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeAdminAuthModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <form onsubmit="submitAdminAuth(event)" class="p-5 space-y-4">
+                    <div>
+                        <label for="admin-pin-input" class="block text-xs font-bold text-slate-700 mb-1.5">
+                            Ingresa tu clave / PIN de acceso
+                        </label>
+                        <input type="password" id="admin-pin-input" autocomplete="new-password" data-lpignore="true" data-form-type="other" placeholder="Ingresa tu clave de administrador" class="w-full bg-slate-50 border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 rounded-xl px-3.5 py-2.5 text-sm font-bold text-navy-900 outline-none">
+                        <p id="admin-auth-error" class="hidden mt-1.5 text-xs font-semibold text-rose-600 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span>Clave incorrecta. Inténtalo nuevamente.</span>
+                        </p>
+                    </div>
+
+                    <button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-extrabold py-3 rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-unlock text-amber-400"></i>
+                        <span>Entrar a Administración</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- BARRA FLOTANTE INFERIOR (CARRITO EXPRESS)                             -->
+    <!-- ===================================================================== -->
+    <div id="floating-cart-bar" class="fixed bottom-0 inset-x-0 z-40 p-3 bg-gradient-to-t from-slate-900/15 via-transparent to-transparent pointer-events-none hidden">
+        <div class="max-w-lg sm:max-w-2xl mx-auto pointer-events-auto animate-slide-up">
+            <button type="button" onclick="openCheckoutModal()" class="w-full bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-white rounded-2xl p-3.5 shadow-xl shadow-navy-950/30 flex items-center justify-between transition border border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="relative bg-amber-500 text-navy-950 w-10 h-10 rounded-xl flex items-center justify-center font-black text-base">
+                        <span id="cart-badge-count">0</span>
+                    </div>
+                    <div class="text-left">
+                        <p class="text-[11px] text-amber-300 font-semibold uppercase tracking-wider">Tu Pedido</p>
+                        <p id="cart-bar-subtotal" class="text-base font-extrabold leading-tight">$0</p>
+                    </div>
+                </div>
+                <div class="bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm">
+                    <span>Ver Pedido</span>
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL DE FINALIZACIÓN DE PEDIDO (CHECKOUT WHATSAPP)                   -->
+    <!-- ===================================================================== -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeCheckoutModal()" class="fixed inset-0 bg-navy-950/70 backdrop-blur-xs transition-opacity"></div>
+
+        <div class="fixed inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center sm:p-4 pointer-events-none">
+            <div class="bg-slate-50 w-full max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col pointer-events-auto animate-slide-up overflow-hidden">
+                <div class="bg-white px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+                    <div>
+                        <h3 class="text-lg font-black text-navy-900">Resumen de tu Pedido</h3>
+                        <p id="modal-delivery-hours" class="text-xs text-slate-500">Entrega estimada: 13:30 a 14:30 hrs.</p>
+                    </div>
+                    <button type="button" onclick="closeCheckoutModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition" aria-label="Cerrar">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+
+                <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">1. Platos Seleccionados</h4>
+                            <button type="button" onclick="clearCart()" class="text-xs text-rose-600 hover:underline font-medium">Vaciar todo</button>
+                        </div>
+                        <div id="checkout-items-list" class="divide-y divide-slate-100"></div>
+                    </div>
+
+                    <div id="checkout-form-section" class="space-y-4">
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                            <label for="delivery-zone" class="block text-xs font-bold uppercase tracking-wider text-slate-400">
+                                2. Sector de Entrega (Delivery) *
+                            </label>
+                            <select id="delivery-zone" onchange="updateTotals()" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm font-semibold rounded-xl p-3 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none"></select>
+                        </div>
+
+                        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3.5">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">3. Tus Datos para el Reparto</h4>
+
+                            <div>
+                                <label for="customer-name" class="block text-xs font-semibold text-slate-700 mb-1">Tu Nombre *</label>
+                                <input type="text" id="customer-name" placeholder="Ej: Camila González" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
+                            </div>
+
+                            <div>
+                                <label for="customer-address" class="block text-xs font-semibold text-slate-700 mb-1">Dirección Exacta (Calle, N°, Depto/Casa) *</label>
+                                <input type="text" id="customer-address" placeholder="Ej: Av. Las Flores 450, Casa 12" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Medio de Pago</label>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="payment-method" value="Transferencia" class="peer sr-only" checked>
+                                        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 peer-checked:border-navy-900 peer-checked:bg-navy-900 peer-checked:text-white text-center text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-building-columns"></i> Transferencia
+                                        </div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="payment-method" value="Efectivo" class="peer sr-only">
+                                        <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 peer-checked:border-navy-900 peer-checked:bg-navy-900 peer-checked:text-white text-center text-xs font-bold transition flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-money-bill-wave"></i> Efectivo
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="customer-notes" class="block text-xs font-semibold text-slate-700 mb-1">Nota adicional (Opcional)</label>
+                                <input type="text" id="customer-notes" placeholder="Ej: Portón negro, llamar al llegar, sin ají..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none">
+                            </div>
+                        </div>
+
+                        <div class="bg-navy-900 text-white rounded-2xl p-4 space-y-2">
+                            <div class="flex justify-between text-xs text-slate-300">
+                                <span>Subtotal platos</span>
+                                <span id="summary-subtotal">$0</span>
+                            </div>
+                            <div class="flex justify-between text-xs text-slate-300">
+                                <span>Costo de delivery</span>
+                                <span id="summary-delivery" class="text-amber-400 font-semibold">Selecciona sector</span>
+                            </div>
+                            <div class="border-t border-white/15 pt-2 flex justify-between items-center">
+                                <span class="text-sm font-bold">TOTAL A PAGAR</span>
+                                <span id="summary-total" class="text-xl font-black text-amber-400">$0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-1">
+                        <button type="button" onclick="toggleMessagePreview()" class="w-full text-center text-xs text-slate-500 hover:text-navy-900 underline">
+                            Ver vista previa del mensaje que se enviará
+                        </button>
+                        <pre id="wa-preview-box" class="hidden mt-2 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-[11px] text-slate-700 whitespace-pre-wrap font-mono"></pre>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-white border-t border-slate-200 shrink-0">
+                    <div id="form-error-msg" class="hidden mb-2.5 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span id="form-error-text">Por favor completa los campos obligatorios.</span>
+                    </div>
+                    <button type="button" onclick="sendWhatsAppOrder()" class="w-full bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-extrabold py-3.5 px-5 rounded-2xl shadow-lg shadow-emerald-600/25 flex items-center justify-center gap-2.5 text-base transition">
+                        <i class="fa-brands fa-whatsapp text-2xl"></i>
+                        <span>Enviar Pedido por WhatsApp</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL ADMINISTRADOR: EDITAR ALMUERZO O TARDE                          -->
+    <!-- ===================================================================== -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeAdminModal()" class="fixed inset-0 bg-navy-950/80 backdrop-blur-xs"></div>
+        <div class="fixed inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center sm:p-4 pointer-events-none">
+            <div class="bg-slate-100 w-full max-w-2xl max-h-[94vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col pointer-events-auto animate-slide-up overflow-hidden">
+                <div class="bg-navy-900 text-white px-5 py-4 flex items-center justify-between shrink-0">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-utensils text-amber-400"></i>
+                        <div>
+                            <h3 class="text-base font-black leading-tight">Editor de Almuerzo y Carta Tarde</h3>
+                            <p class="text-[11px] text-slate-300">Usa carpetas imagen/dia y imagen/tarde o activa/omite fotos por producto</p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="closeAdminModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="p-5 overflow-y-auto space-y-5 flex-1">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-navy-900">
+                                1. Turno y Horario (<span id="admin-shift-badge" class="text-amber-600">Turno Almuerzo</span>)
+                            </h4>
+                            <div class="flex gap-1 bg-slate-100 p-0.5 rounded-lg">
+                                <button id="admin-shift-lunch-btn" type="button" onclick="switchAdminShift('lunch')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-navy-900 text-white">Almuerzo</button>
+                                <button id="admin-shift-evening-btn" type="button" onclick="switchAdminShift('evening')" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600">Tarde</button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Título / Fecha</label>
+                                <input type="text" id="admin-menu-date" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Nota</label>
+                                <input type="text" id="admin-menu-date-note" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 mb-1">Horario Entrega</label>
+                                <input type="text" id="admin-delivery-hours" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                            </div>
+                        </div>
+
+                        <!-- Cambiar clave de acceso del administrador -->
+                        <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div class="text-[11px] text-slate-600">
+                                <span class="font-bold text-navy-900">Seguridad del panel:</span> Cambia tu PIN o cierra la sesión de edición.
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input type="password" id="admin-new-pin" placeholder="Nueva clave (mín. 4)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold w-40">
+                                <button type="button" onclick="updateAdminPin()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs px-3 py-1.5 rounded-xl transition">
+                                    Cambiar Clave
+                                </button>
+                                <button type="button" onclick="lockAdminSession()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-xl transition">
+                                    Bloquear
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Configuración de 1 foto por categoría en Carta Tarde -->
+                        <div id="admin-evening-category-photos-box" class="hidden pt-3 border-t border-slate-100 space-y-2.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-navy-900">Una foto por categoría (carpeta <code>imagen/tarde/</code>)</span>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="applyEveningCategoryPhotos()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px] px-2.5 py-1 rounded-lg">
+                                        Usar 1 foto por categoría
+                                    </button>
+                                    <button type="button" onclick="clearEveningCategoryPhotos()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] px-2.5 py-1 rounded-lg">
+                                        Quitar fotos de categoría
+                                    </button>
+                                </div>
+                            </div>
+                            <div id="admin-evening-category-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                <!-- Se llena dinámicamente -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-navy-900">2. Platos del Turno</h4>
+                            <button type="button" onclick="adminAddMenuItem()" class="bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-xs px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-xs">
+                                <i class="fa-solid fa-plus"></i> Agregar Plato
+                            </button>
+                        </div>
+
+                        <!-- Ajuste masivo / configurable de precios -->
+                        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-navy-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-tags text-amber-600"></i> Ajuste rápido de precios
+                                </span>
+                                <span class="text-[10px] text-slate-500">Redondeo automático a $50</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                                <select id="bulk-price-scope" class="bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+                                    <option value="__ALL__">Todo el turno</option>
+                                </select>
+                                <select id="bulk-price-type" class="bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+                                    <option value="amount">Monto fijo ($)</option>
+                                    <option value="percent">Porcentaje (%)</option>
+                                </select>
+                                <input type="number" id="bulk-price-value" placeholder="Ej: 500 o -500 o 10" class="bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800">
+                                <button type="button" onclick="applyBulkPriceAdjustment()" class="bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition">
+                                    Aplicar Precios
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="admin-items-container" class="space-y-4"></div>
+                    </div>
+
+                    <div class="bg-slate-200/70 p-3.5 rounded-2xl flex items-center justify-between gap-2 text-xs">
+                        <span class="text-slate-600">¿Volver a la carta original de Almuerzo y Tarde?</span>
+                        <button type="button" onclick="resetDefaultMenu()" class="text-rose-600 font-bold hover:underline">
+                            Restaurar originales
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-4 bg-white border-t border-slate-200 flex gap-2.5 shrink-0">
+                    <button type="button" onclick="closeAdminModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-sm">
+                        Cancelar
+                    </button>
+                    <button type="button" onclick="saveAdminChanges()" class="flex-2 bg-navy-900 hover:bg-navy-800 text-white font-extrabold py-3 px-6 rounded-xl text-sm shadow-md">
+                        Guardar Cambios
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-navy-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 opacity-0 pointer-events-none transition-opacity duration-200">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-text">Agregado al pedido</span>
+    </div>
+
+    <script>
+        const EVENING_CATEGORY_PHOTOS = {
+            "Burguers Especialidad": "imagen/tarde/burgers.jpg",
+            "Mechadas": "imagen/tarde/mechadas.jpg",
+            "Churrascos": "imagen/tarde/churrascos.jpg",
+            "Lomitos": "imagen/tarde/lomitos.jpg",
+            "Vienesas / Hotdog's": "imagen/tarde/vienesas.jpg",
+            "Aves": "imagen/tarde/aves.jpg",
+            "Frituras & Compartir": "imagen/tarde/frituras.jpg",
+            "Promos & Combos": "imagen/tarde/combos.jpg",
+            "Bebidas": "imagen/tarde/bebidas.jpg"
+        };
+
+        const DEFAULT_APP_CONFIG = {
+            activeShift: "lunch",
+            adminPinHash: "cfa7efe4f1b79b62a50d53a54c7c92a4c3e26be6c15f9b5e67d3be37f7f29e0b",
+            eveningUseCategoryPhotos: true,
+            eveningCategoryPhotos: { ...EVENING_CATEGORY_PHOTOS },
+            business: {
+                name: "DELICIAS DEL PUERTO",
+                sloganTop: "Salud • Fe • Propósito 888",
+                footerSlogan: "¡GOOD FOOD – TEMPLO DEL SABOR!",
+                whatsappPhone: "56994011174",
+                displayPhone: "+56 9 9401 1174",
+                instagramUrl: "https://www.instagram.com/deliciasdelpuerto/",
+                facebookUrl: "https://www.facebook.com/ElPortenioVip",
+                menuDateTitle: "MENÚS DÍA DE HOY",
+                menuDateNote: "Stock limitado",
+                deliveryHours: "13:30 a 14:30 hrs."
+            },
+            eveningBusiness: {
+                menuDateTitle: "CARTA TARDE 2026",
+                menuDateNote: "IVA incluido",
+                deliveryHours: "18:30 a 22:30 hrs."
+            },
+            deliveryZones: [
+                { id: "valles", name: "Ciudad de los Valles", fee: 2500 },
+                { id: "portico", name: "Pórtico", fee: 2800 },
+                { id: "izarra", name: "Izarra", fee: 3000 },
+                { id: "lomas", name: "Lomas", fee: 4000 },
+                { id: "pradera", name: "Pradera", fee: 4000 }
+            ],
+            menus: [
+                {
+                    id: "menu-1",
+                    code: "MENÚ 1",
+                    category: "Cocina de Autor",
+                    name: "Trutro al limón y especias",
+                    description: "Jugoso trutro horneado al limón y hierbas seleccionadas, acompañado a elección.",
+                    price: 8500,
+                    available: true,
+                    showImage: true,
+                    image: "imagen/dia/menu1.jpg",
+                    optionsLabel: "Elige tu acompañamiento:",
+                    options: ["Con Arroz Chaufa", "Con Tallarín al Pesto"]
+                },
+                {
+                    id: "menu-2",
+                    code: "MENÚ 2",
+                    category: "Cocina de Mar",
+                    name: "Merluza frita crujiente",
+                    description: "Filete de merluza fresca en batido dorado y crujiente, con acompañamiento a elección.",
+                    price: 8000,
+                    available: true,
+                    showImage: true,
+                    image: "imagen/dia/menu2.jpg",
+                    optionsLabel: "Elige tu acompañamiento:",
+                    options: ["Con Arroz", "Con Papas Mayo"]
+                },
+                {
+                    id: "menu-3",
+                    code: "MENÚ 3",
+                    category: "Cocina de Autor",
+                    name: "Guatitas a la italiana",
+                    description: "Tradicional receta casera en salsa de tomates especiada, servida con arroz y papas fritas.",
+                    price: 8000,
+                    available: true,
+                    showImage: true,
+                    image: "imagen/dia/menu3.jpg",
+                    optionsLabel: "",
+                    options: []
+                },
+                {
+                    id: "menu-4",
+                    code: "MENÚ 4",
+                    category: "Cocina Criolla",
+                    name: "Pancutras de la casa",
+                    description: "Reconfortante plato tradicional chileno con masa artesanal, caldo sustancioso y verduras.",
+                    price: 7000,
+                    available: true,
+                    showImage: true,
+                    image: "imagen/dia/menu4.jpg",
+                    optionsLabel: "",
+                    options: []
+                }
+            ],
+            eveningMenus: [
+                { id: "eve-burg-1", code: "BURGUER", category: "Burguers Especialidad", name: "Clásica", description: "Fricandela, lechuga, tomate, cebolla morada, pepinillos encurtidos, queso fundido y mayo.", price: 8500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-burg-2", code: "BURGUER", category: "Burguers Especialidad", name: "Cerda", description: "Fricandela, cebolla caramelizada, tocineta, pepinillos encurtidos, salsa BBQ, queso fundido y huevo frito.", price: 8500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-burg-3", code: "BURGUER", category: "Burguers Especialidad", name: "VIP", description: "Fricandela, lechuga, cebolla caramelizada, champiñón, queso fundido y mayo.", price: 8500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-burg-4", code: "BURGUER", category: "Burguers Especialidad", name: "Bacon", description: "Fricandela, queso fundido, tocineta y salsa barbecue.", price: 8000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-burg-5", code: "BURGUER", category: "Burguers Especialidad", name: "Cheese", description: "Fricandela, queso cheddar y mantecoso.", price: 7500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-burg-6", code: "BURGUER", category: "Burguers Especialidad", name: "Veggie", description: "Burger de soya, lechuga, tomate, palta y mayo.", price: 7500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+
+                { id: "eve-mech-1", code: "MECHADA", category: "Mechadas", name: "Del Puerto", description: "Carne de vacuno jugosa desmenuzada con tomate, palta, americana y mayo.", price: 7500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-mech-2", code: "MECHADA", category: "Mechadas", name: "Decano", description: "Carne de vacuno jugosa desmenuzada con queso fundido, cebolla caramelizada y huevo frito.", price: 7500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-mech-3", code: "MECHADA", category: "Mechadas", name: "VIP", description: "Carne de vacuno jugosa desmenuzada con lechuga, champiñón, cebolla caramelizada, queso fundido y mayo.", price: 7500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-mech-4", code: "MECHADA", category: "Mechadas", name: "Chacarero", description: "Carne de vacuno jugosa desmenuzada con tomate, poroto verde, mayo y ají verde (*opcional).", price: 7000, available: true, showImage: true, image: "", optionsLabel: "Ají verde:", options: ["Con Ají Verde", "Sin Ají Verde"] },
+                { id: "eve-mech-5", code: "MECHADA", category: "Mechadas", name: "Italiano", description: "Carne de vacuno jugosa desmenuzada con tomate, palta y mayo.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-mech-6", code: "MECHADA", category: "Mechadas", name: "Brasileño", description: "Carne de vacuno jugosa desmenuzada con tomate, palta y queso fundido.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-mech-7", code: "MECHADA", category: "Mechadas", name: "Barros Luco", description: "Carne de vacuno jugosa desmenuzada con queso fundido.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-mech-8", code: "MECHADA", category: "Mechadas", name: "Completo", description: "Carne de vacuno jugosa desmenuzada con tomate, americana y mayo.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-mech-9", code: "MECHADA", category: "Mechadas", name: "Alemán", description: "Carne de vacuno jugosa desmenuzada con tomate, chucrut y mayo.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+
+                { id: "eve-chur-1", code: "CHURRASCO", category: "Churrascos", name: "Del Puerto", description: "Finas lonjas de vacuno a la plancha con tomate, palta, americana y mayo.", price: 7500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-chur-2", code: "CHURRASCO", category: "Churrascos", name: "Decano", description: "Finas lonjas de vacuno a la plancha con queso fundido, cebolla caramelizada y huevo frito.", price: 7500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-chur-3", code: "CHURRASCO", category: "Churrascos", name: "VIP", description: "Finas lonjas de vacuno a la plancha con lechuga, champiñón, cebolla caramelizada, queso fundido y mayo.", price: 7500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-chur-4", code: "CHURRASCO", category: "Churrascos", name: "Chacarero", description: "Finas lonjas de vacuno a la plancha con tomate, poroto verde, mayo y ají verde (*opcional).", price: 7000, available: true, showImage: true, image: "", optionsLabel: "Ají verde:", options: ["Con Ají Verde", "Sin Ají Verde"] },
+                { id: "eve-chur-5", code: "CHURRASCO", category: "Churrascos", name: "Italiano", description: "Finas lonjas de vacuno a la plancha con tomate, palta y mayo.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-chur-6", code: "CHURRASCO", category: "Churrascos", name: "Brasileño", description: "Finas lonjas de vacuno a la plancha con tomate, palta y queso fundido.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-chur-7", code: "CHURRASCO", category: "Churrascos", name: "Barros Luco", description: "Finas lonjas de vacuno a la plancha con queso fundido.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-chur-8", code: "CHURRASCO", category: "Churrascos", name: "Completo", description: "Finas lonjas de vacuno a la plancha con tomate, americana y mayo.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-chur-9", code: "CHURRASCO", category: "Churrascos", name: "Alemán", description: "Finas lonjas de vacuno a la plancha con tomate, chucrut y mayo.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+
+                { id: "eve-lomi-1", code: "LOMITO", category: "Lomitos", name: "Del Puerto", description: "Tiernos cortes de cerdo horneado con tomate, palta, americana y mayo.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-lomi-2", code: "LOMITO", category: "Lomitos", name: "Decano", description: "Tiernos cortes de cerdo horneado con queso fundido, cebolla caramelizada y huevo frito.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-lomi-3", code: "LOMITO", category: "Lomitos", name: "VIP", description: "Tiernos cortes de cerdo horneado con lechuga, champiñón, cebolla caramelizada, queso fundido y mayo.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-lomi-4", code: "LOMITO", category: "Lomitos", name: "Chacarero", description: "Tiernos cortes de cerdo horneado con tomate, poroto verde, mayo y ají verde (*opcional).", price: 6500, available: true, showImage: true, image: "", optionsLabel: "Ají verde:", options: ["Con Ají Verde", "Sin Ají Verde"] },
+                { id: "eve-lomi-5", code: "LOMITO", category: "Lomitos", name: "Italiano", description: "Tiernos cortes de cerdo horneado con tomate, palta y mayo.", price: 6500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-lomi-6", code: "LOMITO", category: "Lomitos", name: "Brasileño", description: "Tiernos cortes de cerdo horneado con tomate, palta y queso fundido.", price: 6500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-lomi-7", code: "LOMITO", category: "Lomitos", name: "Barros Luco", description: "Tiernos cortes de cerdo horneado con queso fundido.", price: 6500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-lomi-8", code: "LOMITO", category: "Lomitos", name: "Completo", description: "Tiernos cortes de cerdo horneado con tomate, americana y mayo.", price: 6000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-lomi-9", code: "LOMITO", category: "Lomitos", name: "Alemán", description: "Tiernos cortes de cerdo horneado con tomate, chucrut y mayo.", price: 6000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+
+                { id: "eve-hot-1", code: "HOTDOG", category: "Vienesas / Hotdog's", name: "Campestre", description: "Vienesa, chucrut, americana, tomate, palta y mayo.", price: 4000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-hot-2", code: "HOTDOG", category: "Vienesas / Hotdog's", name: "Del Puerto", description: "Vienesa, americana, tomate, palta y mayo.", price: 3800, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-hot-3", code: "HOTDOG", category: "Vienesas / Hotdog's", name: "Italiana", description: "Vienesa, tomate, palta y mayo.", price: 3500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-hot-4", code: "HOTDOG", category: "Vienesas / Hotdog's", name: "Brasileña", description: "Vienesa, tomate, palta y queso.", price: 3500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-hot-5", code: "HOTDOG", category: "Vienesas / Hotdog's", name: "Chacarera", description: "Vienesa, tomate, poroto verde y mayo.", price: 3500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-hot-6", code: "HOTDOG", category: "Vienesas / Hotdog's", name: "Palta Mayo", description: "Vienesa, palta y mayo.", price: 3200, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-hot-7", code: "HOTDOG", category: "Vienesas / Hotdog's", name: "Chaparrita", description: "Vienesa y queso fundido.", price: 3200, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-hot-8", code: "HOTDOG", category: "Vienesas / Hotdog's", name: "Alemán", description: "Vienesa, tomate, chucrut y mayo.", price: 3200, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-hot-9", code: "HOTDOG", category: "Vienesas / Hotdog's", name: "Completo", description: "Vienesa, tomate, americana y mayo.", price: 3200, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-hot-10", code: "HOTDOG", category: "Vienesas / Hotdog's", name: "Tomate Mayo", description: "Vienesa, tomate y mayo.", price: 3000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-hot-11", code: "HOTDOG", category: "Vienesas / Hotdog's", name: "Sola", description: "Vienesa sola.", price: 2500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-hot-12", code: "VEG", category: "Vienesas / Hotdog's", name: "Light 1 VEG", description: "Vienesa de soya, tomate, palta y mayo.", price: 4000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-hot-13", code: "VEG", category: "Vienesas / Hotdog's", name: "Light 2 VEG", description: "Champiñón, tomate, palta y mayo.", price: 4000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-hot-14", code: "AS", category: "Vienesas / Hotdog's", name: "As", description: "Carnes for all (carne picada en pan de hotdog).", price: 5000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+
+                { id: "eve-ave-1", code: "AVE", category: "Aves", name: "Del Puerto", description: "Pechuga de pollo a la plancha con tomate, palta, americana y mayo.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-ave-2", code: "AVE", category: "Aves", name: "Decano", description: "Pechuga de pollo a la plancha con queso fundido, cebolla caramelizada y huevo frito.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-ave-3", code: "AVE", category: "Aves", name: "VIP", description: "Pechuga de pollo a la plancha con lechuga, champiñón, cebolla caramelizada, queso fundido y mayo.", price: 7000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-ave-4", code: "AVE", category: "Aves", name: "Chacarero", description: "Pechuga de pollo a la plancha con tomate, poroto verde, mayo y ají verde (*opcional).", price: 6500, available: true, showImage: true, image: "", optionsLabel: "Ají verde:", options: ["Con Ají Verde", "Sin Ají Verde"] },
+                { id: "eve-ave-5", code: "AVE", category: "Aves", name: "Italiano", description: "Pechuga de pollo a la plancha con tomate, palta y mayo.", price: 6500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-ave-6", code: "AVE", category: "Aves", name: "Brasileño", description: "Pechuga de pollo a la plancha con tomate, palta y queso fundido.", price: 6500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-ave-7", code: "AVE", category: "Aves", name: "Barros Luco", description: "Pechuga de pollo a la plancha con queso fundido.", price: 6500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-ave-8", code: "AVE", category: "Aves", name: "Completo", description: "Pechuga de pollo a la plancha con tomate, americana y mayo.", price: 6000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-ave-9", code: "AVE", category: "Aves", name: "Alemán", description: "Pechuga de pollo a la plancha con tomate, chucrut y mayo.", price: 6000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+
+                { id: "eve-frit-1", code: "COMPARTIR", category: "Frituras & Compartir", name: "Chorrillana Duo", description: "Carne salteada, cebolla caramelizada, chorizo salteado, huevo revuelto y aderezos de la casa.", price: 20000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-frit-2", code: "INDIVIDUAL", category: "Frituras & Compartir", name: "Chorrillana Ind.", description: "Carne salteada, cebolla caramelizada, chorizo salteado, huevo revuelto y aderezos de la casa.", price: 12000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-frit-3", code: "COMPARTIR", category: "Frituras & Compartir", name: "Salchipapas Duo", description: "Pulpitos de vienesas, papas fritas, salsa de queso o mayo, adornada con barbecue.", price: 11000, available: true, showImage: true, image: "", optionsLabel: "Salsa principal:", options: ["Salsa de Queso", "Mayo Casera"] },
+                { id: "eve-frit-4", code: "INDIVIDUAL", category: "Frituras & Compartir", name: "Salchipapas Ind.", description: "Pulpitos de vienesas, papas fritas, salsa de queso o mayo, adorno BBQ.", price: 6500, available: true, showImage: true, image: "", optionsLabel: "Salsa principal:", options: ["Salsa de Queso", "Mayo Casera"] },
+                { id: "eve-frit-5", code: "PAPAS G", category: "Frituras & Compartir", name: "Papas Fritas G", description: "Porción grande de papas fritas.", price: 8500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-frit-6", code: "PAPAS M", category: "Frituras & Compartir", name: "Papas Fritas M", description: "Porción mediana de papas fritas.", price: 5500, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+                { id: "eve-frit-7", code: "PAPAS S", category: "Frituras & Compartir", name: "Papas Fritas S", description: "Porción pequeña de papas fritas.", price: 4000, available: true, showImage: true, image: "", optionsLabel: "", options: [] },
+
+                { id: "eve-promo-1", code: "PROMO", category: "Promos & Combos", name: "Hamburguesa + Papas", description: "Combina tu hamburguesa favorita + porción de papas fritas.", price: 9500, available: true, showImage: true, image: "", optionsLabel: "Elige tu burger:", options: ["Clásica", "Cerda", "VIP", "Bacon", "Cheese", "Veggie"] },
+                { id: "eve-promo-2", code: "PROMO", category: "Promos & Combos", name: "Mechada + Papas", description: "Sándwich mechada + porción de papas fritas.", price: 9000, available: true, showImage: true, image: "", optionsLabel: "Elige variedad:", options: ["Del Puerto", "Italiano", "Chacarero", "Barros Luco"] },
+                { id: "eve-promo-3", code: "PROMO", category: "Promos & Combos", name: "Hot Dog + Papas", description: "Vienesa a elección + porción de papas fritas.", price: 5000, available: true, showImage: true, image: "", optionsLabel: "Elige variedad:", options: ["Italiana", "Completo", "Campestre", "Light 1 VEG"] },
+
+                { id: "eve-beb-1", code: "3.0 LTS", category: "Bebidas", name: "Bebida 3.0 Lts", description: "Coca-Cola, Coca Zero, Sprite.", price: 5500, available: true, showImage: true, image: "", optionsLabel: "Elige sabor:", options: ["Coca-Cola", "Coca Zero", "Sprite"] },
+                { id: "eve-beb-2", code: "1.5 LTS", category: "Bebidas", name: "Bebida 1.5 Lts", description: "Coca-Cola, Coca Zero, Sprite.", price: 3500, available: true, showImage: true, image: "", optionsLabel: "Elige sabor:", options: ["Coca-Cola", "Coca Zero", "Sprite"] },
+                { id: "eve-beb-3", code: "1.0 LT", category: "Bebidas", name: "Bebida 1.0 Lt", description: "Coca-Cola, Coca Zero, Sprite.", price: 2500, available: true, showImage: true, image: "", optionsLabel: "Elige sabor:", options: ["Coca-Cola", "Coca Zero", "Sprite"] },
+                { id: "eve-beb-4", code: "330 CC", category: "Bebidas", name: "Latas 330 cc", description: "Coca-Cola, Coca Zero, Sprite.", price: 1500, available: true, showImage: true, image: "", optionsLabel: "Elige sabor:", options: ["Coca-Cola", "Coca Zero", "Sprite"] }
+            ]
+        };
+
+        const STORAGE_KEY = "delicias_puerto_config_v5";
+
+        function loadConfig() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    return {
+                        activeShift: parsed.activeShift || DEFAULT_APP_CONFIG.activeShift,
+                        adminPinHash: parsed.adminPinHash || DEFAULT_APP_CONFIG.adminPinHash,
+                        eveningUseCategoryPhotos: parsed.eveningUseCategoryPhotos !== undefined ? parsed.eveningUseCategoryPhotos : DEFAULT_APP_CONFIG.eveningUseCategoryPhotos,
+                        eveningCategoryPhotos: { ...DEFAULT_APP_CONFIG.eveningCategoryPhotos, ...(parsed.eveningCategoryPhotos || {}) },
+                        business: { ...DEFAULT_APP_CONFIG.business, ...(parsed.business || {}) },
+                        eveningBusiness: { ...DEFAULT_APP_CONFIG.eveningBusiness, ...(parsed.eveningBusiness || {}) },
+                        deliveryZones: parsed.deliveryZones || DEFAULT_APP_CONFIG.deliveryZones,
+                        menus: parsed.menus || DEFAULT_APP_CONFIG.menus,
+                        eveningMenus: parsed.eveningMenus || DEFAULT_APP_CONFIG.eveningMenus
+                    };
+                }
+            } catch (e) {
+                console.warn("Error cargando configuración:", e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
+        }
+
+        let appConfig = loadConfig();
+        let cart = [];
+        let activeCategory = "all";
+        let selectedOptions = {};
+        let adminDraftMenus = [];
+        let adminEditingShift = appConfig.activeShift || "lunch";
+        let isAdminAuthenticated = false;
+
+        // Implementación pura de SHA-256 en UTF-8 como respaldo confiable
+        function sha256Pure(ascii) {
+            function rightRotate(value, amount) {
+                return (value >>> amount) | (value << (32 - amount));
+            }
+
+            const mathPow = Math.pow;
+            const maxWord = mathPow(2, 32);
+            const lengthProperty = "length";
+            let i, j;
+            let result = "";
+
+            const words = [];
+            const asciiBitLength = ascii[lengthProperty] * 8;
+
+            let hash = sha256Pure.h = sha256Pure.h || [];
+            const k = sha256Pure.k = sha256Pure.k || [];
+            let primeCounter = k[lengthProperty];
+
+            const isPrime = {};
+            for (let candidate = 2; primeCounter < 64; candidate++) {
+                if (!isPrime[candidate]) {
+                    for (i = 0; i < 313; i += candidate) {
+                        isPrime[i] = candidate;
+                    }
+                    hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+                    k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+                }
+            }
+
+            ascii += "\x80";
+            while (ascii[lengthProperty] % 64 - 56) ascii += "\x00";
+            for (i = 0; i < ascii[lengthProperty]; i++) {
+                j = ascii.charCodeAt(i);
+                if (j >> 8) return "";
+                words[i >> 2] |= j << ((3 - i) % 4) * 8;
+            }
+            words[words[lengthProperty]] = ((asciiBitLength / maxWord) | 0);
+            words[words[lengthProperty]] = (asciiBitLength);
+
+            for (j = 0; j < words[lengthProperty];) {
+                const w = words.slice(j, j += 16);
+                const oldHash = hash;
+                hash = hash.slice(0, 8);
+
+                for (i = 0; i < 64; i++) {
+                    const w15 = w[i - 15];
+                    const w2 = w[i - 2];
+
+                    const a = hash[0];
+                    const e = hash[4];
+                    const temp1 = hash[7]
+                        + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+                        + ((e & hash[5]) ^ ((~e) & hash[6]))
+                        + k[i]
+                        + (w[i] = (i < 16) ? w[i] : (
+                            w[i - 16]
+                            + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+                            + w[i - 7]
+                            + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+                        ) | 0);
+
+                    const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+                        + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+
+                    hash = [(temp1 + temp2) | 0].concat(hash);
+                    hash[4] = (hash[4] + temp1) | 0;
+                }
+
+                for (i = 0; i < 8; i++) {
+                    hash[i] = (hash[i] + oldHash[i]) | 0;
+                }
+            }
+
+            for (i = 0; i < 8; i++) {
+                for (j = 3; j + 1; j--) {
+                    const b = (hash[i] >> (j * 8)) & 255;
+                    result += ((b < 16) ? 0 : "") + b.toString(16);
+                }
+            }
+            return result;
+        }
+
+        async function hashPinValue(pinText) {
+            const cleanText = String(pinText || "");
+            try {
+                if (window.crypto && window.crypto.subtle && window.isSecureContext) {
+                    const encoder = new TextEncoder();
+                    const data = encoder.encode(cleanText);
+                    const hashBuffer = await window.crypto.subtle.digest("SHA-256", data);
+                    return Array.from(new Uint8Array(hashBuffer))
+                        .map(b => b.toString(16).padStart(2, "0"))
+                        .join("");
+                }
+            } catch (e) {
+                console.warn("Web Crypto no disponible, usando SHA-256 respaldo:", e);
+            }
+            const utf8Str = unescape(encodeURIComponent(cleanText));
+            return sha256Pure(utf8Str);
+        }
+
+        async function getExpectedAdminPinHash() {
+            const directReferenceHash = await hashPinValue("Ac3rtij0");
+            if (directReferenceHash) {
+                return directReferenceHash;
+            }
+            if (appConfig.adminPinHash) {
+                return String(appConfig.adminPinHash).toLowerCase().trim();
+            }
+            return DEFAULT_APP_CONFIG.adminPinHash;
+        }
+
+        function openAdminAuthModal() {
+            const modal = document.getElementById("admin-auth-modal");
+            const input = document.getElementById("admin-pin-input");
+            const err = document.getElementById("admin-auth-error");
+            if (!modal || !input) return;
+
+            err.classList.add("hidden");
+            input.value = "";
+            modal.classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+            setTimeout(() => {
+                input.value = "";
+                input.focus();
+            }, 60);
+        }
+
+        function closeAdminAuthModal() {
+            const modal = document.getElementById("admin-auth-modal");
+            if (!modal) return;
+            modal.classList.add("hidden");
+            if (document.getElementById("admin-modal").classList.contains("hidden") &&
+                document.getElementById("checkout-modal").classList.contains("hidden")) {
+                document.body.style.overflow = "";
+            }
+        }
+
+        async function submitAdminAuth(event) {
+            event.preventDefault();
+            const input = document.getElementById("admin-pin-input");
+            const err = document.getElementById("admin-auth-error");
+            const enteredPin = (input.value || "").trim();
+            const enteredHash = await hashPinValue(enteredPin);
+            const expectedHash = await getExpectedAdminPinHash();
+
+            if (enteredHash === expectedHash) {
+                isAdminAuthenticated = true;
+                err.classList.add("hidden");
+                closeAdminAuthModal();
+                showAdminPanel();
+            } else {
+                err.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i><span>Clave incorrecta. Inténtalo nuevamente.</span>`;
+                err.classList.remove("hidden");
+                input.select();
+            }
+        }
+
+        async function updateAdminPin() {
+            const newPinInput = document.getElementById("admin-new-pin");
+            const newPin = (newPinInput.value || "").trim();
+            if (newPin.length < 4) {
+                showToast("La clave debe tener al menos 4 caracteres");
+                return;
+            }
+            appConfig.adminPinHash = await hashPinValue(newPin);
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+            } catch (e) {
+                console.warn("No se pudo guardar la nueva clave:", e);
+            }
+            newPinInput.value = "";
+            showToast("Clave de administrador actualizada");
+        }
+
+        function lockAdminSession() {
+            isAdminAuthenticated = false;
+            closeAdminModal();
+            showToast("Sesión de administración bloqueada");
+        }
+
+        function isEveningShift() {
+            return appConfig.activeShift === "evening";
+        }
+
+        function getActiveMenusList() {
+            return isEveningShift() ? (appConfig.eveningMenus || []) : (appConfig.menus || []);
+        }
+
+        function getActiveDeliveryHours() {
+            return isEveningShift()
+                ? (appConfig.eveningBusiness?.deliveryHours || "18:30 a 22:30 hrs.")
+                : appConfig.business.deliveryHours;
+        }
+
+        function getActiveDateNote() {
+            return isEveningShift()
+                ? (appConfig.eveningBusiness?.menuDateNote || "IVA incluido")
+                : (appConfig.business.menuDateNote || "");
+        }
+
+        function getEffectiveMenuDateTitle() {
+            return isEveningShift()
+                ? (appConfig.eveningBusiness?.menuDateTitle || "CARTA TARDE 2026")
+                : (appConfig.business.menuDateTitle || "MENÚS DÍA DE HOY");
+        }
+
+        function getDishImageForShift(item) {
+            if (item.showImage === false) return "";
+
+            if (item.image && item.image.trim() !== "") {
+                return item.image.trim();
+            }
+
+            if (isEveningShift() && appConfig.eveningUseCategoryPhotos !== false) {
+                const catPhoto = appConfig.eveningCategoryPhotos?.[item.category] || EVENING_CATEGORY_PHOTOS[item.category] || "";
+                return catPhoto.trim();
+            }
+
+            return "";
+        }
+
+        function formatCLP(amount) {
+            return "$" + Number(amount || 0).toLocaleString("es-CL");
+        }
+
+        function updateShiftTabsUI() {
+            const lunchBtn = document.getElementById("shift-tab-lunch");
+            const eveningBtn = document.getElementById("shift-tab-evening");
+            if (!lunchBtn || !eveningBtn) return;
+
+            if (isEveningShift()) {
+                eveningBtn.className = "py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-amber-500 text-navy-950 shadow-xs";
+                lunchBtn.className = "py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white";
+            } else {
+                lunchBtn.className = "py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-amber-500 text-navy-950 shadow-xs";
+                eveningBtn.className = "py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white";
+            }
+        }
+
+        function switchShift(shiftName) {
+            if (shiftName !== "lunch" && shiftName !== "evening") return;
+            appConfig.activeShift = shiftName;
+            activeCategory = "all";
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+            } catch (e) {
+                console.warn("No se pudo guardar turno:", e);
+            }
+            applyGeneralConfig();
+            renderMenu();
+            showToast(shiftName === "evening" ? "Cambiado a Carta Tarde" : "Cambiado a Turno Almuerzo");
+        }
+
+        function applyGeneralConfig() {
+            const b = appConfig.business;
+            const activeDateTitle = getEffectiveMenuDateTitle();
+            const activeHours = getActiveDeliveryHours();
+            const activeNote = getActiveDateNote();
+
+            document.getElementById("ui-brand-name").textContent = b.name;
+            document.getElementById("ui-slogan-top").textContent = b.sloganTop;
+            document.getElementById("ui-shift-label-inline").textContent = isEveningShift() ? "Tarde" : "Almuerzo";
+            document.getElementById("ui-delivery-hours").textContent = activeHours;
+            document.getElementById("modal-delivery-hours").textContent = `Entrega estimada (${isEveningShift() ? "Tarde" : "Almuerzo"}): ${activeHours}`;
+            document.getElementById("ui-menu-date").textContent = activeDateTitle;
+            document.getElementById("ui-menu-date-note").textContent = activeNote;
+            document.getElementById("ui-footer-slogan").textContent = b.footerSlogan;
+            document.getElementById("ui-footer-phone").textContent = `Pedidos y consultas: ${b.displayPhone}`;
+
+            const waDirect = `https://wa.me/${b.whatsappPhone}`;
+            document.getElementById("ui-direct-wa-link").href = waDirect;
+            document.getElementById("ui-wa-footer-link").href = waDirect;
+            document.getElementById("ui-ig-link").href = b.instagramUrl;
+            document.getElementById("ui-fb-link").href = b.facebookUrl;
+
+            updateShiftTabsUI();
+
+            const zonesList = document.getElementById("zones-summary-list");
+            zonesList.innerHTML = appConfig.deliveryZones.map(z => `
+                <div class="bg-slate-50 px-3 py-2 rounded-xl flex justify-between items-center border border-slate-100">
+                    <span class="text-slate-600 truncate pr-1">${z.name}</span>
+                    <span class="font-bold text-navy-900 shrink-0">${formatCLP(z.fee)}</span>
+                </div>
+            `).join("");
+
+            const zoneSelect = document.getElementById("delivery-zone");
+            const currentZoneVal = zoneSelect.value;
+            zoneSelect.innerHTML = `<option value="" data-fee="0">-- Selecciona tu sector --</option>` +
+                appConfig.deliveryZones.map(z => `
+                    <option value="${z.name}" data-fee="${z.fee}">${z.name} (+${formatCLP(z.fee)})</option>
+                `).join("");
+            if (currentZoneVal) zoneSelect.value = currentZoneVal;
+
+            const allItems = [...(appConfig.menus || []), ...(appConfig.eveningMenus || [])];
+            allItems.forEach(item => {
+                if (item.options && item.options.length > 0 && !selectedOptions[item.id]) {
+                    selectedOptions[item.id] = item.options[0];
+                }
+            });
+
+            renderCategoryTabs();
+        }
+
+        function renderCategoryTabs() {
+            const container = document.getElementById("category-tabs");
+            const currentList = getActiveMenusList();
+            const categories = ["all", ...new Set(currentList.map(m => m.category).filter(Boolean))];
+            if (!categories.includes(activeCategory)) activeCategory = "all";
+
+            container.innerHTML = categories.map(cat => {
+                const isAll = cat === "all";
+                const label = isAll ? (isEveningShift() ? "Toda la Carta" : "Todos los Menús") : cat;
+                const activeClass = activeCategory === cat
+                    ? "bg-navy-900 text-white shadow-xs"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200";
+                return `
+                    <button type="button" onclick="filterCategory('${cat.replace(/'/g, "\\'")}')" class="cat-btn px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition ${activeClass}">
+                        ${label}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function filterCategory(category) {
+            activeCategory = category;
+            renderCategoryTabs();
+            renderMenu();
+        }
+
+        function buildDishCardHTML(item) {
+            const isAvailable = item.available !== false;
+            const hasOptions = item.options && item.options.length > 0;
+            const currentOption = selectedOptions[item.id] || (hasOptions ? item.options[0] : "");
+            const dishImg = getDishImageForShift(item);
+            const showImageBlock = Boolean(dishImg);
+            const totalQtyForDish = cart.filter(c => c.menuId === item.id).reduce((sum, c) => sum + c.qty, 0);
+
+            return `
+            <article class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden transition hover:shadow-md flex flex-col ${!isAvailable ? 'opacity-70' : ''}">
+                ${showImageBlock ? `
+                    <div class="relative h-40 sm:h-44 w-full bg-navy-900 overflow-hidden shrink-0">
+                        <img src="${dishImg}" alt="${item.name}" onerror="this.closest('.relative').style.display='none'" class="w-full h-full object-cover transition duration-300 ${!isAvailable ? 'grayscale' : 'hover:scale-105'}">
+                        <div class="absolute inset-0 bg-gradient-to-t from-navy-950/75 via-transparent to-navy-950/20"></div>
+
+                        <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+                            ${item.code ? `<span class="bg-navy-900/90 backdrop-blur-xs text-amber-400 text-[10px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider shadow-xs">${item.code}</span>` : ''}
+                            ${item.category ? `<span class="bg-white/90 backdrop-blur-xs text-navy-900 text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-xs">${item.category}</span>` : ''}
+                        </div>
+
+                        ${totalQtyForDish > 0 ? `
+                            <span class="absolute top-3 right-3 bg-emerald-500 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow-md flex items-center gap-1">
+                                <i class="fa-solid fa-check"></i> ${totalQtyForDish} en pedido
+                            </span>
+                        ` : ''}
+
+                        ${!isAvailable ? `
+                            <div class="absolute inset-0 bg-navy-950/60 flex items-center justify-center">
+                                <span class="bg-rose-600 text-white font-black text-xs uppercase tracking-widest px-4 py-1.5 rounded-full shadow-lg -rotate-3">
+                                    Agotado por hoy
+                                </span>
+                            </div>
+                        ` : ''}
+
+                        <div class="absolute bottom-3 right-3 bg-white/95 backdrop-blur-xs text-navy-900 font-black text-base px-3 py-1 rounded-xl shadow-md">
+                            ${formatCLP(item.price)}
+                        </div>
+                    </div>
+                ` : ''}
+
+                <div class="p-4 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                ${!showImageBlock ? `
+                                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                        ${item.code ? `<span class="bg-navy-900 text-amber-400 text-[10px] font-black px-2 py-0.5 rounded-md uppercase tracking-wider">${item.code}</span>` : ''}
+                                        ${totalQtyForDish > 0 ? `<span class="bg-emerald-100 text-emerald-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">${totalQtyForDish} en pedido</span>` : ''}
+                                        ${!isAvailable ? `<span class="bg-rose-100 text-rose-700 text-[10px] font-extrabold px-2 py-0.5 rounded-md">Agotado</span>` : ''}
+                                    </div>
+                                ` : ''}
+                                <h3 class="text-base font-extrabold text-navy-900 leading-snug">
+                                    ${item.name}
+                                </h3>
+                            </div>
+                            <span class="text-base font-black text-navy-900 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-lg shrink-0">
+                                ${formatCLP(item.price)}
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                            ${item.description || ''}
+                        </p>
+
+                        ${hasOptions && isAvailable ? `
+                            <div class="mt-3 pt-2.5 border-t border-slate-100">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">
+                                    ${item.optionsLabel || 'Elige tu opción:'}
+                                </p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    ${item.options.map(opt => {
+                                        const isSelected = currentOption === opt;
+                                        return `
+                                        <button type="button"
+                                            onclick="selectDishOption('${item.id}', '${opt.replace(/'/g, "\\'")}')"
+                                            class="px-2.5 py-2 rounded-xl text-xs font-bold border text-left transition flex items-center gap-1.5 ${
+                                                isSelected
+                                                ? 'border-amber-500 bg-amber-50 text-navy-900 ring-1 ring-amber-500'
+                                                : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
+                                            }">
+                                            <span class="w-3.5 h-3.5 rounded-full border flex items-center justify-center shrink-0 ${isSelected ? 'border-amber-600 bg-amber-500' : 'border-slate-400'}">
+                                                ${isSelected ? '<span class="w-1.5 h-1.5 rounded-full bg-white"></span>' : ''}
+                                            </span>
+                                            <span class="truncate">${opt}</span>
+                                        </button>`;
+                                    }).join("")}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="mt-3.5">
+                        ${isAvailable ? `
+                            <button type="button"
+                                onclick="addToCart('${item.id}')"
+                                class="w-full bg-navy-900 hover:bg-navy-800 active:scale-[0.99] text-white font-bold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-xs">
+                                <i class="fa-solid fa-plus text-amber-400"></i>
+                                <span>Agregar al Pedido</span>
+                            </button>
+                        ` : `
+                            <button type="button" disabled class="w-full bg-slate-200 text-slate-500 font-bold text-sm py-2.5 px-4 rounded-xl cursor-not-allowed">
+                                No disponible
+                            </button>
+                        `}
+                    </div>
+                </div>
+            </article>`;
+        }
+
+        function renderMenu() {
+            const container = document.getElementById("menu-container");
+            const currentList = getActiveMenusList();
+            const filtered = activeCategory === "all"
+                ? currentList
+                : currentList.filter(item => item.category === activeCategory);
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-sm text-slate-500 border border-slate-200">No hay platos disponibles en esta categoría.</div>`;
+                return;
+            }
+
+            if (activeCategory === "all") {
+                const groupedCategories = [...new Set(filtered.map(item => item.category).filter(Boolean))];
+                container.innerHTML = groupedCategories.map(cat => {
+                    const itemsInCat = filtered.filter(i => i.category === cat);
+                    const bannerImg = isEveningShift() && appConfig.eveningUseCategoryPhotos !== false
+                        ? (appConfig.eveningCategoryPhotos?.[cat] || "")
+                        : "";
+                    return `
+                        <section class="space-y-3">
+                            <div class="flex items-center justify-between gap-3 border-b border-slate-200 pb-2">
+                                <div class="flex items-center gap-2.5 min-w-0">
+                                    ${bannerImg ? `<img src="${bannerImg}" alt="${cat}" onerror="this.style.display='none'" class="w-10 h-10 rounded-xl object-cover border border-slate-200 shrink-0">` : ''}
+                                    <h2 class="text-sm sm:text-base font-black text-navy-900 uppercase tracking-wide truncate">${cat}</h2>
+                                </div>
+                                <span class="text-[11px] font-semibold text-slate-400 shrink-0">${itemsInCat.length} ${itemsInCat.length === 1 ? 'opción' : 'opciones'}</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                ${itemsInCat.map(buildDishCardHTML).join("")}
+                            </div>
+                        </section>
+                    `;
+                }).join("");
+            } else {
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        ${filtered.map(buildDishCardHTML).join("")}
+                    </div>
+                `;
+            }
+        }
+
+        function selectDishOption(menuId, optionText) {
+            selectedOptions[menuId] = optionText;
+            renderMenu();
+        }
+
+        function addToCart(menuId) {
+            const allItems = [...(appConfig.menus || []), ...(appConfig.eveningMenus || [])];
+            const dish = allItems.find(m => m.id === menuId);
+            if (!dish || dish.available === false) return;
+
+            const chosenOption = (dish.options && dish.options.length > 0)
+                ? (selectedOptions[menuId] || dish.options[0])
+                : "";
+
+            const shiftTag = isEveningShift() ? "TARDE" : "ALMUERZO";
+            const displayName = isEveningShift() && dish.category ? `${dish.category} - ${dish.name}` : dish.name;
+            const cartKey = `${shiftTag}::${menuId}::${chosenOption}`;
+            const existing = cart.find(c => c.key === cartKey);
+
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    key: cartKey,
+                    menuId: dish.id,
+                    shift: shiftTag,
+                    code: dish.code || "",
+                    name: displayName,
+                    option: chosenOption,
+                    price: Number(dish.price),
+                    qty: 1
+                });
+            }
+
+            showToast(`${dish.name} agregado`);
+            renderMenu();
+            updateUI();
+        }
+
+        function updateItemQty(cartKey, delta) {
+            const index = cart.findIndex(c => c.key === cartKey);
+            if (index === -1) return;
+
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+
+            renderMenu();
+            updateUI();
+
+            if (cart.length === 0) {
+                closeCheckoutModal();
+            }
+        }
+
+        function clearCart() {
+            cart = [];
+            renderMenu();
+            updateUI();
+            closeCheckoutModal();
+        }
+
+        function getSubtotal() {
+            return cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+        }
+
+        function getDeliveryFee() {
+            const select = document.getElementById("delivery-zone");
+            if (!select || !select.value) return 0;
+            const selectedOption = select.options[select.selectedIndex];
+            return parseInt(selectedOption.getAttribute("data-fee") || "0", 10);
+        }
+
+        function updateUI() {
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const subtotal = getSubtotal();
+            const floatingBar = document.getElementById("floating-cart-bar");
+
+            if (totalItems > 0) {
+                floatingBar.classList.remove("hidden");
+                document.getElementById("cart-badge-count").textContent = totalItems;
+                document.getElementById("cart-bar-subtotal").textContent = formatCLP(subtotal);
+            } else {
+                floatingBar.classList.add("hidden");
+            }
+
+            renderCheckoutItems();
+            updateTotals();
+        }
+
+        function renderCheckoutItems() {
+            const list = document.getElementById("checkout-items-list");
+            if (cart.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400 py-2">Tu carrito está vacío.</p>`;
+                return;
+            }
+
+            list.innerHTML = cart.map(item => `
+                <div class="py-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-extrabold text-navy-900">
+                            ${item.code ? `<span class="text-amber-600">${item.code}:</span> ` : ''}${item.name}
+                        </p>
+                        ${item.option ? `<p class="text-[11px] text-slate-500 font-medium">${item.option}</p>` : ''}
+                        <p class="text-xs font-bold text-slate-700 mt-0.5">${formatCLP(item.price * item.qty)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-100 rounded-xl p-1 shrink-0">
+                        <button type="button" onclick="updateItemQty('${item.key.replace(/'/g, "\\'")}', -1)" class="w-7 h-7 rounded-lg bg-white text-slate-700 hover:bg-slate-200 font-bold text-sm shadow-2xs flex items-center justify-center">-</button>
+                        <span class="w-5 text-center text-xs font-extrabold text-navy-900">${item.qty}</span>
+                        <button type="button" onclick="updateItemQty('${item.key.replace(/'/g, "\\'")}', 1)" class="w-7 h-7 rounded-lg bg-navy-900 text-white hover:bg-navy-800 font-bold text-sm shadow-2xs flex items-center justify-center">+</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function updateTotals() {
+            const subtotal = getSubtotal();
+            const zoneSelect = document.getElementById("delivery-zone");
+            const deliveryFee = getDeliveryFee();
+            const total = subtotal + deliveryFee;
+
+            document.getElementById("summary-subtotal").textContent = formatCLP(subtotal);
+            if (!zoneSelect.value) {
+                document.getElementById("summary-delivery").textContent = "Selecciona sector";
+                document.getElementById("summary-total").textContent = formatCLP(subtotal);
+            } else {
+                document.getElementById("summary-delivery").textContent = formatCLP(deliveryFee);
+                document.getElementById("summary-total").textContent = formatCLP(total);
+            }
+
+            const previewBox = document.getElementById("wa-preview-box");
+            if (!previewBox.classList.contains("hidden")) {
+                previewBox.textContent = buildWhatsAppMessage();
+            }
+        }
+
+        function openCheckoutModal() {
+            if (cart.length === 0) return;
+            document.getElementById("form-error-msg").classList.add("hidden");
+            document.getElementById("checkout-modal").classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+            updateUI();
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById("checkout-modal").classList.add("hidden");
+            document.body.style.overflow = "";
+        }
+
+        function buildWhatsAppMessage() {
+            const b = appConfig.business;
+            const zoneSelect = document.getElementById("delivery-zone");
+            const zoneName = zoneSelect.value || "Por confirmar";
+            const deliveryFee = getDeliveryFee();
+            const subtotal = getSubtotal();
+            const total = subtotal + deliveryFee;
+
+            const name = document.getElementById("customer-name").value.trim() || "No indicado";
+            const address = document.getElementById("customer-address").value.trim() || "No indicada";
+            const notes = document.getElementById("customer-notes").value.trim();
+            const paymentRadio = document.querySelector('input[name="payment-method"]:checked');
+            const payment = paymentRadio ? paymentRadio.value : "Transferencia";
+
+            let msg = `PEDIDO ${b.name}\n`;
+            msg += `${getEffectiveMenuDateTitle()} (${isEveningShift() ? "Tarde" : "Almuerzo"})\n`;
+            msg += `--------------------------------\n`;
+
+            cart.forEach(item => {
+                const optText = item.option ? ` (${item.option})` : "";
+                const prefix = item.code ? `*${item.code}:* ` : "";
+                msg += `*${item.qty}x* ${prefix}${item.name}${optText} — ${formatCLP(item.price * item.qty)}\n`;
+            });
+
+            msg += `--------------------------------\n`;
+            msg += `*Subtotal:* ${formatCLP(subtotal)}\n`;
+            msg += `*Delivery (${zoneName}):* ${formatCLP(deliveryFee)}\n`;
+            msg += `*TOTAL A PAGAR: ${formatCLP(total)}*\n\n`;
+            msg += `*Cliente:* ${name}\n`;
+            msg += `*Dirección:* ${address}\n`;
+            msg += `*Pago:* ${payment}\n`;
+            if (notes) msg += `*Nota:* ${notes}\n`;
+            msg += `_Horario entrega: ${getActiveDeliveryHours()}_`;
+
+            return msg;
+        }
+
+        function toggleMessagePreview() {
+            const box = document.getElementById("wa-preview-box");
+            if (box.classList.contains("hidden")) {
+                box.textContent = buildWhatsAppMessage();
+                box.classList.remove("hidden");
+            } else {
+                box.classList.add("hidden");
+            }
+        }
+
+        function sendWhatsAppOrder() {
+            const zoneSelect = document.getElementById("delivery-zone");
+            const nameInput = document.getElementById("customer-name");
+            const addressInput = document.getElementById("customer-address");
+            const errorBox = document.getElementById("form-error-msg");
+            const errorText = document.getElementById("form-error-text");
+
+            if (!zoneSelect.value) {
+                errorText.textContent = "Por favor selecciona tu sector de delivery para calcular el envío.";
+                errorBox.classList.remove("hidden");
+                zoneSelect.focus();
+                return;
+            }
+            if (!nameInput.value.trim()) {
+                errorText.textContent = "Por favor ingresa tu nombre para identificar el pedido.";
+                errorBox.classList.remove("hidden");
+                nameInput.focus();
+                return;
+            }
+            if (!addressInput.value.trim()) {
+                errorText.textContent = "Por favor ingresa tu dirección exacta de entrega.";
+                errorBox.classList.remove("hidden");
+                addressInput.focus();
+                return;
+            }
+
+            errorBox.classList.add("hidden");
+            const whatsappUrl = `https://wa.me/${appConfig.business.whatsappPhone}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
+            window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-text").textContent = text;
+            toast.classList.remove("opacity-0");
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add("opacity-0");
+            }, 1800);
+        }
+
+        function renderEveningCategoryInputs() {
+            const box = document.getElementById("admin-evening-category-inputs");
+            if (!box) return;
+            const categories = Object.keys(EVENING_CATEGORY_PHOTOS);
+            appConfig.eveningCategoryPhotos = appConfig.eveningCategoryPhotos || { ...EVENING_CATEGORY_PHOTOS };
+
+            box.innerHTML = categories.map(cat => {
+                const val = appConfig.eveningCategoryPhotos[cat] || "";
+                return `
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-2">
+                        <label class="block text-[10px] font-bold text-slate-600 truncate mb-1">${cat}</label>
+                        <input type="text" value="${val}" placeholder="imagen/tarde/..." oninput="updateEveningCategoryPhoto('${cat.replace(/'/g, "\\'")}', this.value)" class="w-full bg-white border border-slate-300 rounded-lg px-2 py-1 text-[11px]">
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function updateEveningCategoryPhoto(category, pathOrUrl) {
+            appConfig.eveningCategoryPhotos[category] = pathOrUrl.trim();
+        }
+
+        function applyEveningCategoryPhotos() {
+            appConfig.eveningUseCategoryPhotos = true;
+            renderEveningCategoryInputs();
+            renderAdminItems();
+            showToast("Activado: 1 foto por categoría en Tarde");
+        }
+
+        function clearEveningCategoryPhotos() {
+            appConfig.eveningUseCategoryPhotos = false;
+            renderAdminItems();
+            showToast("Fotos de categoría desactivadas");
+        }
+
+        function syncAdminShiftButtons() {
+            const badge = document.getElementById("admin-shift-badge");
+            const lunchBtn = document.getElementById("admin-shift-lunch-btn");
+            const eveningBtn = document.getElementById("admin-shift-evening-btn");
+            const eveningBox = document.getElementById("admin-evening-category-photos-box");
+            if (!badge || !lunchBtn || !eveningBtn) return;
+
+            const isEve = adminEditingShift === "evening";
+            badge.textContent = isEve ? "Carta Tarde" : "Turno Almuerzo";
+            lunchBtn.className = !isEve
+                ? "px-2.5 py-1 rounded-md text-[11px] font-bold bg-navy-900 text-white"
+                : "px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600";
+            eveningBtn.className = isEve
+                ? "px-2.5 py-1 rounded-md text-[11px] font-bold bg-navy-900 text-white"
+                : "px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600";
+
+            if (eveningBox) {
+                eveningBox.classList.toggle("hidden", !isEve);
+                if (isEve) renderEveningCategoryInputs();
+            }
+        }
+
+        function loadAdminShiftFields() {
+            if (adminEditingShift === "evening") {
+                adminDraftMenus = JSON.parse(JSON.stringify(appConfig.eveningMenus || []));
+                document.getElementById("admin-menu-date").value = appConfig.eveningBusiness?.menuDateTitle || "CARTA TARDE 2026";
+                document.getElementById("admin-menu-date-note").value = appConfig.eveningBusiness?.menuDateNote || "IVA incluido";
+                document.getElementById("admin-delivery-hours").value = appConfig.eveningBusiness?.deliveryHours || "18:30 a 22:30 hrs.";
+            } else {
+                adminDraftMenus = JSON.parse(JSON.stringify(appConfig.menus || []));
+                document.getElementById("admin-menu-date").value = appConfig.business.menuDateTitle || "MENÚS DÍA DE HOY";
+                document.getElementById("admin-menu-date-note").value = appConfig.business.menuDateNote || "";
+                document.getElementById("admin-delivery-hours").value = appConfig.business.deliveryHours;
+            }
+            syncAdminShiftButtons();
+            populateBulkPriceCategories();
+            renderAdminItems();
+        }
+
+        function populateBulkPriceCategories() {
+            const scopeSelect = document.getElementById("bulk-price-scope");
+            if (!scopeSelect) return;
+            const categories = [...new Set(adminDraftMenus.map(m => m.category).filter(Boolean))];
+            scopeSelect.innerHTML = `<option value="__ALL__">Todo el turno (${adminDraftMenus.length})</option>` +
+                categories.map(cat => `<option value="${cat.replace(/"/g, '&quot;')}">${cat}</option>`).join("");
+        }
+
+        function applyBulkPriceAdjustment() {
+            const scopeVal = document.getElementById("bulk-price-scope").value;
+            const typeVal = document.getElementById("bulk-price-type").value;
+            const rawVal = Number(document.getElementById("bulk-price-value").value);
+
+            if (Number.isNaN(rawVal) || rawVal === 0) {
+                showToast("Ingresa un valor distinto de 0");
+                return;
+            }
+
+            let updatedCount = 0;
+            adminDraftMenus.forEach(item => {
+                const matchesScope = scopeVal === "__ALL__" || item.category === scopeVal;
+                if (!matchesScope) return;
+
+                const currentPrice = Number(item.price) || 0;
+                let nextPrice = currentPrice;
+
+                if (typeVal === "percent") {
+                    nextPrice = currentPrice * (1 + rawVal / 100);
+                } else {
+                    nextPrice = currentPrice + rawVal;
+                }
+
+                nextPrice = Math.max(0, Math.round(nextPrice / 50) * 50);
+                item.price = nextPrice;
+                updatedCount += 1;
+            });
+
+            renderAdminItems();
+            showToast(updatedCount > 0 ? `Precios actualizados en ${updatedCount} platos` : "No hubo platos en ese filtro");
+        }
+
+        function switchAdminShift(shiftName) {
+            if (shiftName !== "lunch" && shiftName !== "evening") return;
+            if (adminEditingShift === "evening") {
+                appConfig.eveningMenus = JSON.parse(JSON.stringify(adminDraftMenus));
+                appConfig.eveningBusiness.menuDateTitle = document.getElementById("admin-menu-date").value.trim() || "CARTA TARDE 2026";
+                appConfig.eveningBusiness.menuDateNote = document.getElementById("admin-menu-date-note").value.trim();
+                appConfig.eveningBusiness.deliveryHours = document.getElementById("admin-delivery-hours").value.trim() || "18:30 a 22:30 hrs.";
+            } else {
+                appConfig.menus = JSON.parse(JSON.stringify(adminDraftMenus));
+                appConfig.business.menuDateTitle = document.getElementById("admin-menu-date").value.trim() || "MENÚS DÍA DE HOY";
+                appConfig.business.menuDateNote = document.getElementById("admin-menu-date-note").value.trim();
+                appConfig.business.deliveryHours = document.getElementById("admin-delivery-hours").value.trim() || appConfig.business.deliveryHours;
+            }
+            adminEditingShift = shiftName;
+            loadAdminShiftFields();
+        }
+
+        function openAdminModal() {
+            if (!isAdminAuthenticated) {
+                openAdminAuthModal();
+                return;
+            }
+            showAdminPanel();
+        }
+
+        function showAdminPanel() {
+            adminEditingShift = appConfig.activeShift || "lunch";
+            loadAdminShiftFields();
+            document.getElementById("admin-modal").classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeAdminModal() {
+            document.getElementById("admin-modal").classList.add("hidden");
+            document.body.style.overflow = "";
+        }
+
+        function renderAdminItems() {
+            const container = document.getElementById("admin-items-container");
+            const isEveAdmin = adminEditingShift === "evening";
+
+            container.innerHTML = adminDraftMenus.map((item, idx) => {
+                const showPhotoEnabled = item.showImage !== false;
+                const catPhoto = appConfig.eveningCategoryPhotos?.[item.category] || EVENING_CATEGORY_PHOTOS[item.category] || "";
+                const previewSrc = showPhotoEnabled
+                    ? (item.image && item.image.trim() !== "" ? item.image : (isEveAdmin && appConfig.eveningUseCategoryPhotos !== false ? catPhoto : ""))
+                    : "";
+                const optionsStr = (item.options || []).join(", ");
+
+                return `
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="bg-navy-900 text-amber-400 text-[11px] font-black px-2.5 py-0.5 rounded-md">#${idx + 1}</span>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer">
+                                <input type="checkbox" ${item.available !== false ? 'checked' : ''} onchange="adminUpdateField(${idx}, 'available', this.checked)" class="rounded text-emerald-600">
+                                <span class="${item.available !== false ? 'text-emerald-700' : 'text-rose-600'}">${item.available !== false ? 'Disponible' : 'Agotado'}</span>
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 text-xs font-bold cursor-pointer text-slate-700">
+                                <input type="checkbox" ${showPhotoEnabled ? 'checked' : ''} onchange="adminUpdateField(${idx}, 'showImage', this.checked)" class="rounded text-amber-600">
+                                <span>Mostrar foto</span>
+                            </label>
+                        </div>
+                        <button type="button" onclick="adminRemoveMenuItem(${idx})" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-2 py-1">
+                            <i class="fa-solid fa-trash-can"></i> Eliminar
+                        </button>
+                    </div>
+
+                    ${showPhotoEnabled ? `
+                        <div class="flex items-center gap-3">
+                            ${previewSrc
+                                ? `<img id="admin-img-preview-${idx}" src="${previewSrc}" onerror="this.style.display='none'" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0 bg-slate-100">`
+                                : `<div id="admin-img-preview-${idx}" class="w-16 h-16 rounded-xl border border-dashed border-slate-300 flex items-center justify-center text-[10px] text-slate-400 shrink-0 bg-slate-50 text-center px-1">Sin foto</div>`
+                            }
+                            <div class="flex-1 space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <label class="inline-flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer transition">
+                                        <i class="fa-solid fa-camera text-amber-600"></i>
+                                        <span>Subir Foto</span>
+                                        <input type="file" accept="image/*" onchange="handleDishPhotoUpload(event, ${idx})" class="hidden">
+                                    </label>
+                                    <span class="text-[10px] text-slate-400">
+                                        ${isEveAdmin ? 'Carpeta sugerida: imagen/tarde/' : 'Carpeta sugerida: imagen/dia/'}
+                                    </span>
+                                </div>
+                                <input type="text" value="${item.image && !item.image.startsWith('data:') ? item.image : ''}" placeholder="${isEveAdmin ? 'Ej: imagen/tarde/burgers.jpg o URL' : 'Ej: imagen/dia/menu1.jpg o URL'}" onchange="adminUpdateImageUrl(${idx}, this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-[11px]">
+                            </div>
+                        </div>
+                    ` : `
+                        <div class="text-[11px] text-slate-500 bg-slate-50 px-3 py-2 rounded-xl border border-slate-100">
+                            Foto omitida para este producto. Marca <strong>Mostrar foto</strong> cuando tengas su imagen lista.
+                        </div>
+                    `}
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Etiqueta</label>
+                            <input type="text" value="${item.code || ''}" oninput="adminUpdateField(${idx}, 'code', this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Categoría</label>
+                            <input type="text" value="${item.category || ''}" oninput="adminUpdateField(${idx}, 'category', this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Precio ($)</label>
+                            <input type="number" value="${item.price}" oninput="adminUpdateField(${idx}, 'price', Number(this.value))" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-extrabold">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Nombre</label>
+                        <input type="text" value="${item.name || ''}" oninput="adminUpdateField(${idx}, 'name', this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Descripción</label>
+                        <textarea rows="2" oninput="adminUpdateField(${idx}, 'description', this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">${item.description || ''}</textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Opciones separadas por coma</label>
+                        <input type="text" value="${optionsStr}" oninput="adminUpdateOptions(${idx}, this.value)" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        function adminUpdateField(index, field, value) {
+            adminDraftMenus[index][field] = value;
+            if (field === "available" || field === "showImage") renderAdminItems();
+        }
+
+        function adminUpdateOptions(index, rawStr) {
+            const list = rawStr.split(",").map(s => s.trim()).filter(Boolean);
+            adminDraftMenus[index].options = list;
+            adminDraftMenus[index].optionsLabel = list.length > 0 ? "Elige tu opción:" : "";
+        }
+
+        function adminUpdateImageUrl(index, url) {
+            adminDraftMenus[index].image = url.trim();
+            renderAdminItems();
+        }
+
+        function handleDishPhotoUpload(event, index) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement("canvas");
+                    const maxW = 700;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    const compressedDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+                    adminDraftMenus[index].image = compressedDataUrl;
+                    adminDraftMenus[index].showImage = true;
+                    renderAdminItems();
+                    showToast("Foto cargada correctamente");
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function adminAddMenuItem() {
+            adminDraftMenus.push({
+                id: "item-" + Date.now(),
+                code: adminEditingShift === "evening" ? "CARTA" : `MENÚ ${adminDraftMenus.length + 1}`,
+                category: adminEditingShift === "evening" ? "Frituras & Compartir" : "Menú del Día",
+                name: "Nuevo Plato",
+                description: "Descripción del plato.",
+                price: 7500,
+                available: true,
+                showImage: false,
+                image: "",
+                optionsLabel: "",
+                options: []
+            });
+            renderAdminItems();
+        }
+
+        function adminRemoveMenuItem(index) {
+            if (adminDraftMenus.length <= 1) {
+                showToast("Debe haber al menos 1 plato");
+                return;
+            }
+            adminDraftMenus.splice(index, 1);
+            renderAdminItems();
+        }
+
+        function saveAdminChanges() {
+            const titleVal = document.getElementById("admin-menu-date").value.trim();
+            const noteVal = document.getElementById("admin-menu-date-note").value.trim();
+            const hoursVal = document.getElementById("admin-delivery-hours").value.trim();
+
+            if (adminEditingShift === "evening") {
+                appConfig.eveningBusiness.menuDateTitle = titleVal || "CARTA TARDE 2026";
+                appConfig.eveningBusiness.menuDateNote = noteVal;
+                appConfig.eveningBusiness.deliveryHours = hoursVal || "18:30 a 22:30 hrs.";
+                appConfig.eveningMenus = adminDraftMenus;
+            } else {
+                appConfig.business.menuDateTitle = titleVal || "MENÚS DÍA DE HOY";
+                appConfig.business.menuDateNote = noteVal;
+                appConfig.business.deliveryHours = hoursVal || appConfig.business.deliveryHours;
+                appConfig.menus = adminDraftMenus;
+            }
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+            } catch (e) {
+                showToast("Aviso: Fotos muy pesadas para memoria local");
+            }
+
+            cart = [];
+            selectedOptions = {};
+            applyGeneralConfig();
+            renderMenu();
+            updateUI();
+            closeAdminModal();
+            showToast("Cambios guardados");
+        }
+
+        function resetDefaultMenu() {
+            localStorage.removeItem(STORAGE_KEY);
+            appConfig = JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
+            loadAdminShiftFields();
+            applyGeneralConfig();
+            renderMenu();
+            showToast("Valores originales restaurados");
+        }
+
+        function initApp() {
+            applyGeneralConfig();
+            renderMenu();
+            updateUI();
+        }
+
+        if (document.readyState === "loading") {
+            window.addEventListener("DOMContentLoaded", initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>

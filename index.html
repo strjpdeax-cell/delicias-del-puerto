@@ -24,19 +24,20 @@
                         navy: {
                             800: '#18263C',
                             900: '#0E1726',
-                            950: '#070D17',
-                        },
-                        gold: {
-                            300: '#FDE68A',
-                            400: '#E5B95C',
-                            500: '#C89B3C',
-                            600: '#A67C24',
-                        },
-                        sand: {
-                            50: '#FAF9F6',
-                            100: '#F3F1EC',
-                            200: '#E6E2D8',
-                        }
+            // 1. Registra el pedido en el repositorio CSV local y nube
+            recordOrderInRepository();
+
+            // 2. Abre WhatsApp con el pedido consolidado
+            const whatsappUrl = `https://wa.me/${appConfig.business.whatsappPhone}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
+            window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+
+            // 3. Limpia el carrito, cierra el modal y confirma el ingreso del pedido
+            cart = [];
+            renderMenu();
+            updateUI();
+            closeCheckoutModal();
+            showToast("¡Pedido ingresado y enviado a WhatsApp!");
+        }
                     }
                 }
             }
@@ -656,7 +657,7 @@
         const DEFAULT_APP_CONFIG = {
             activeShift: "lunch",
             adminPinHash: "cfa7efe4f1b79b62a50d53a54c7c92a4c3e26be6c15f9b5e67d3be37f7f29e0b",
-            sheetsWebhookUrl: "https://script.google.com/macros/s/AKfycbzsvC_EnKafGe2GITPJ_oZgTqh6HDzv-SXrTxwt6pkIcxhKVWQBmHniif4tI8XujPVyHA/exec",
+            sheetsWebhookUrl: "",
             eveningUseCategoryPhotos: true,
             eveningCategoryPhotos: { ...EVENING_CATEGORY_PHOTOS },
             business: {
@@ -1888,12 +1889,19 @@
 
             errorBox.classList.add("hidden");
 
-            // 1. Registra el pedido en el repositorio CSV local
+            // 1. Registra el pedido en el repositorio CSV local y nube
             recordOrderInRepository();
 
             // 2. Abre WhatsApp con el pedido consolidado
             const whatsappUrl = `https://wa.me/${appConfig.business.whatsappPhone}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
             window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+
+            // 3. Limpia el carrito, cierra el modal y confirma el ingreso del pedido
+            cart = [];
+            renderMenu();
+            updateUI();
+            closeCheckoutModal();
+            showToast("¡Pedido ingresado y enviado a WhatsApp!");
         }
 
         function showToast(text) {

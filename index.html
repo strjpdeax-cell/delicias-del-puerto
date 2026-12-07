@@ -24,24 +24,23 @@
                         navy: {
                             800: '#18263C',
                             900: '#0E1726',
-            // 1. Registra el pedido en el repositorio CSV local y nube
-            recordOrderInRepository();
-
-            // 2. Abre WhatsApp con el pedido consolidado
-            const whatsappUrl = `https://wa.me/${appConfig.business.whatsappPhone}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
-            window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-
-            // 3. Limpia el carrito, cierra el modal y confirma el ingreso del pedido
-            cart = [];
-            renderMenu();
-            updateUI();
-            closeCheckoutModal();
-            showToast("¡Pedido ingresado y enviado a WhatsApp!");
-        }
+                            950: '#070D17',
+                        },
+                        gold: {
+                            300: '#E5C170',
+                            400: '#D4AF37',
+                            500: '#C89B3C',
+                            600: '#A87D24',
+                        },
+                        sand: {
+                            50: '#FAF8F5',
+                            100: '#F3EFE8',
+                            200: '#E5DEC9',
+                        }
                     }
                 }
             }
-        }
+        };
     </script>
     <style>
         .no-scrollbar::-webkit-scrollbar {
@@ -1063,7 +1062,8 @@
             if (!drink || drink.available === false) return;
 
             const shiftTag = isEveningShift() ? "TARDE" : "ALMUERZO";
-            const chosenOption = flavor || (drink.options && drink.options[0]) || "";
+            const validOptions = (drink.options || []).map(o => String(o).trim()).filter(Boolean);
+            const chosenOption = flavor || validOptions[0] || "";
             const displayName = `${drink.category} - ${drink.name}`;
             const cartKey = `${shiftTag}::${drink.id}::${chosenOption}`;
             const existing = cart.find(c => c.key === cartKey);
@@ -1101,7 +1101,8 @@
 
             box.classList.remove("hidden");
             listEl.innerHTML = drinks.map(d => {
-                const defaultFlavor = (d.options && d.options[0]) || "";
+                const validOptions = (d.options || []).map(o => String(o).trim()).filter(Boolean);
+                const defaultFlavor = validOptions[0] || "";
                 return `
                     <button type="button" onclick="addDrinkQuickly('${d.id}', '${defaultFlavor.replace(/'/g, "\\'")}')" class="flex items-center justify-between gap-2 bg-sand-50 hover:bg-navy-900 hover:text-white border border-sand-200 rounded-xl px-2.5 py-2 text-left transition group">
                         <div class="min-w-0">
@@ -1366,6 +1367,15 @@
             const webhookInput = document.getElementById("admin-sheets-webhook");
             const statusBadge = document.getElementById("sheets-status-badge");
 
+            const count = ordersRepo.length;
+            const totalRevenue = ordersRepo.reduce((sum, o) => sum + (Number(o.total_clp) || 0), 0);
+            const avgTicket = count > 0 ? Math.round(totalRevenue / count) : 0;
+
+            if (countBadge) countBadge.textContent = `${count} ${count === 1 ? "pedido" : "pedidos"}`;
+            if (totalOrdersEl) totalOrdersEl.textContent = String(count);
+            if (totalRevenueEl) totalRevenueEl.textContent = formatCLP(totalRevenue);
+            if (avgTicketEl) avgTicketEl.textContent = formatCLP(avgTicket);
+
             if (webhookInput && document.activeElement !== webhookInput) {
                 webhookInput.value = appConfig.sheetsWebhookUrl || "";
             }
@@ -1377,15 +1387,21 @@
                     : "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
             }
 
-            previewEl.innerHTML = ordersRepo.slice(0, 8).map(o => `
-                <div class="py-2 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <p class="font-bold text-navy-900 truncate">${o.order_id} • ${o.cliente || "Cliente"} (${o.sector})</p>
-                        <p class="text-slate-500 truncate">${o.fecha} ${o.hora} — ${o.detalle_productos}</p>
-                    </div>
-                    <span class="font-extrabold text-emerald-700 shrink-0">${formatCLP(o.total_clp)}</span>
-                </div>
-            `).join("");
+            if (previewEl) {
+                if (count === 0) {
+                    previewEl.innerHTML = `<p class="text-slate-400 py-2 text-center">Aún no hay pedidos registrados.</p>`;
+                } else {
+                    previewEl.innerHTML = ordersRepo.slice(0, 8).map(o => `
+                        <div class="py-2 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <p class="font-bold text-navy-900 truncate">${o.order_id} • ${o.cliente || "Cliente"} (${o.sector})</p>
+                                <p class="text-slate-500 truncate">${o.fecha} ${o.hora} — ${o.detalle_productos}</p>
+                            </div>
+                            <span class="font-extrabold text-emerald-700 shrink-0">${formatCLP(o.total_clp)}</span>
+                        </div>
+                    `).join("");
+                }
+            }
         }
 
         function escapeCSVField(val) {
@@ -1499,8 +1515,11 @@
 
         function buildDishCardHTML(item) {
             const isAvailable = item.available !== false;
-            const hasOptions = item.options && item.options.length > 0;
-            const currentOption = selectedOptions[item.id] || (hasOptions ? item.options[0] : "");
+            const validOptions = (item.options || []).map(o => String(o).trim()).filter(Boolean);
+            const hasOptions = validOptions.length > 0;
+            const currentOption = hasOptions
+                ? (validOptions.includes(selectedOptions[item.id]) ? selectedOptions[item.id] : validOptions[0])
+                : "";
             const dishImg = getDishImageForShift(item);
             const showImageBlock = Boolean(dishImg);
             const totalQtyForDish = cart.filter(c => c.menuId === item.id).reduce((sum, c) => sum + c.qty, 0);
@@ -1576,7 +1595,7 @@
                                     ${item.optionsLabel || 'Elige tu opción:'}
                                 </p>
                                 <div class="grid grid-cols-2 gap-2">
-                                    ${item.options.map(opt => {
+                                    ${validOptions.map(opt => {
                                         const isSelected = currentOption === opt;
                                         return `
                                         <button type="button"
@@ -1691,8 +1710,9 @@
             const dish = allItems.find(m => m.id === menuId);
             if (!dish || dish.available === false) return;
 
-            const chosenOption = (dish.options && dish.options.length > 0)
-                ? (selectedOptions[menuId] || dish.options[0])
+            const validOptions = (dish.options || []).map(o => String(o).trim()).filter(Boolean);
+            const chosenOption = validOptions.length > 0
+                ? (validOptions.includes(selectedOptions[menuId]) ? selectedOptions[menuId] : validOptions[0])
                 : "";
 
             const shiftTag = isEveningShift() ? "TARDE" : "ALMUERZO";
@@ -1911,7 +1931,7 @@
             clearTimeout(window.toastTimer);
             window.toastTimer = setTimeout(() => {
                 toast.classList.add("opacity-0");
-            }, 1800);
+            }, 2200);
         }
 
         function renderEveningCategoryInputs() {
@@ -2089,7 +2109,7 @@
                 const previewSrc = showPhotoEnabled
                     ? (item.image && item.image.trim() !== "" ? item.image : (isEveAdmin && appConfig.eveningUseCategoryPhotos !== false ? catPhoto : ""))
                     : "";
-                const optionsStr = (item.options || []).join(", ");
+                const optionsStr = (item.options || []).map(o => String(o).trim()).filter(Boolean).join(", ");
 
                 return `
                 <div class="bg-white p-4 rounded-2xl border ${isActiveToday ? 'border-sand-200' : 'border-slate-200 bg-slate-50/75 opacity-80'} shadow-2xs space-y-3 transition">

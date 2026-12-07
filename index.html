@@ -168,7 +168,7 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- LISTADO DE PLATOS (FOTOS ESTÁNDAR 16:10 Y TARJETAS ELEGANTES)         -->
+    <!-- LISTADO DE PLATOS (FOTOS CONTENIDAS Y TARJETAS ELEGANTES)             -->
     <!-- ===================================================================== -->
     <main class="max-w-lg sm:max-w-2xl lg:max-w-4xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
         <div id="menu-container" class="space-y-8">
@@ -263,23 +263,24 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- BARRA FLOTANTE INFERIOR (ESTILO APP DE RESTAURANTE)                   -->
+    <!-- BARRA FLOTANTE INFERIOR (CARRITO CONSOLIDADO POR TURNO)               -->
     <!-- ===================================================================== -->
     <div id="floating-cart-bar" class="fixed bottom-0 inset-x-0 z-40 p-3.5 bg-gradient-to-t from-navy-950/20 via-transparent to-transparent pointer-events-none hidden">
         <div class="max-w-lg sm:max-w-2xl mx-auto pointer-events-auto animate-slide-up">
-            <button type="button" onclick="openCheckoutModal()" class="w-full bg-navy-950 hover:bg-navy-900 active:scale-[0.99] text-white rounded-2xl p-3.5 shadow-2xl shadow-navy-950/40 flex items-center justify-between transition border border-gold-500/30">
-                <div class="flex items-center gap-3.5">
-                    <div class="relative bg-gold-500 text-navy-950 w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-base shadow-xs">
+            <button type="button" onclick="openCheckoutModal()" class="w-full bg-navy-950 hover:bg-navy-900 active:scale-[0.99] text-white rounded-2xl p-3.5 shadow-2xl shadow-navy-950/40 flex items-center justify-between gap-3 transition border border-gold-500/30">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <div class="bg-gold-500 text-navy-950 w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-base shadow-xs shrink-0">
                         <span id="cart-badge-count">0</span>
                     </div>
-                    <div class="text-left">
-                        <p class="text-[10px] text-gold-400 font-bold uppercase tracking-widest">Tu Orden</p>
+                    <div class="text-left min-w-0 flex-1">
+                        <p class="text-[10px] text-gold-400 font-bold uppercase tracking-widest">Tu Orden Consolidada</p>
                         <p id="cart-bar-subtotal" class="text-base font-extrabold leading-tight">$0</p>
+                        <p id="cart-bar-items-preview" class="text-[11px] text-slate-300 truncate mt-0.5"></p>
                     </div>
                 </div>
-                <div class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm">
-                    <span>Revisar Pedido</span>
-                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                <div class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm shrink-0">
+                    <span>Enviar Todo</span>
+                    <i class="fa-brands fa-whatsapp text-sm"></i>
                 </div>
             </button>
         </div>
@@ -305,70 +306,73 @@
 
                 <div class="p-5 overflow-y-auto space-y-4 flex-1">
                     <div class="bg-white rounded-2xl p-4 border border-sand-200 shadow-2xs space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h4 class="text-[11px] font-bold uppercase tracking-widest text-slate-400">1. Selección</h4>
-                            <button type="button" onclick="clearCart()" class="text-xs text-rose-600 hover:underline font-medium">Vaciar todo</button>
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="text-[11px] font-bold uppercase tracking-widest text-slate-400">1. Platos en tu Carrito</h4>
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="closeCheckoutModal()" class="text-xs text-navy-900 hover:text-gold-600 font-bold flex items-center gap-1">
+                                    <i class="fa-solid fa-plus text-[10px]"></i> Seguir agregando
+                                </button>
+                                <button type="button" onclick="clearCart()" class="text-xs text-rose-600 hover:underline font-medium">Vaciar</button>
+                            </div>
                         </div>
                         <div id="checkout-items-list" class="divide-y divide-slate-100"></div>
+
+                        <!-- Sugerencia rápida de bebestibles dentro del carrito -->
+                        <div id="checkout-drinks-upsell" class="pt-3 border-t border-sand-100 space-y-2">
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-bottle-water text-gold-600"></i> ¿Añadir Bebestibles?
+                            </p>
+                            <div id="checkout-drinks-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+                        </div>
                     </div>
 
-                    <div id="checkout-form-section" class="space-y-4">
-                        <div class="bg-white rounded-2xl p-4 border border-sand-200 shadow-2xs space-y-2.5">
-                            <label for="delivery-zone" class="block text-[11px] font-bold uppercase tracking-widest text-slate-400">
-                                2. Sector de Entrega *
-                            </label>
-                            <select id="delivery-zone" onchange="updateTotals()" class="w-full bg-sand-50 border border-slate-300 text-slate-800 text-sm font-semibold rounded-xl p-3 focus:ring-2 focus:ring-gold-500 focus:border-gold-500 outline-none"></select>
-                        </div>
-
-                        <div class="bg-white rounded-2xl p-4 border border-sand-200 shadow-2xs space-y-3.5">
-                            <h4 class="text-[11px] font-bold uppercase tracking-widest text-slate-400">3. Datos del Cliente</h4>
-
+                    <div class="bg-white rounded-2xl p-4 border border-sand-200 shadow-2xs space-y-3">
+                        <h4 class="text-[11px] font-bold uppercase tracking-widest text-slate-400">2. Datos de Entrega y Pago</h4>
+                        <div class="space-y-2.5">
                             <div>
-                                <label for="customer-name" class="block text-xs font-semibold text-slate-700 mb-1">Nombre *</label>
-                                <input type="text" id="customer-name" placeholder="Ej: Camila González" class="w-full bg-sand-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-gold-500 focus:border-gold-500 outline-none">
+                                <label for="delivery-zone" class="block text-xs font-bold text-slate-700 mb-1">Sector de Delivery *</label>
+                                <select id="delivery-zone" onchange="updateTotals()" class="w-full bg-sand-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-navy-900 outline-none focus:border-gold-500">
+                                    <option value="" data-fee="0">-- Selecciona tu sector --</option>
+                                </select>
                             </div>
-
                             <div>
-                                <label for="customer-address" class="block text-xs font-semibold text-slate-700 mb-1">Dirección Exacta *</label>
-                                <input type="text" id="customer-address" placeholder="Ej: Av. Las Flores 450, Casa 12" class="w-full bg-sand-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-gold-500 focus:border-gold-500 outline-none">
+                                <label for="customer-name" class="block text-xs font-bold text-slate-700 mb-1">Tu Nombre *</label>
+                                <input type="text" id="customer-name" placeholder="Ej: Juan Pérez" class="w-full bg-sand-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-navy-900 outline-none focus:border-gold-500">
                             </div>
-
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Medio de Pago</label>
-                                <div class="grid grid-cols-2 gap-2.5">
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="payment-method" value="Transferencia" class="peer sr-only" checked>
-                                        <div class="p-2.5 rounded-xl border border-slate-200 bg-sand-50 peer-checked:border-navy-900 peer-checked:bg-navy-900 peer-checked:text-white text-center text-xs font-bold transition flex items-center justify-center gap-1.5">
-                                            <i class="fa-solid fa-building-columns"></i> Transferencia
-                                        </div>
+                                <label for="customer-address" class="block text-xs font-bold text-slate-700 mb-1">Dirección Exacta *</label>
+                                <input type="text" id="customer-address" placeholder="Calle, número, pasaje o depto" class="w-full bg-sand-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold text-navy-900 outline-none focus:border-gold-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Medio de Pago</label>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <label class="flex items-center gap-2 bg-sand-50 border border-sand-200 rounded-xl px-3 py-2 cursor-pointer font-semibold">
+                                        <input type="radio" name="payment-method" value="Transferencia" checked class="accent-navy-900">
+                                        <span>Transferencia</span>
                                     </label>
-                                    <label class="cursor-pointer">
-                                        <input type="radio" name="payment-method" value="Efectivo" class="peer sr-only">
-                                        <div class="p-2.5 rounded-xl border border-slate-200 bg-sand-50 peer-checked:border-navy-900 peer-checked:bg-navy-900 peer-checked:text-white text-center text-xs font-bold transition flex items-center justify-center gap-1.5">
-                                            <i class="fa-solid fa-money-bill-wave"></i> Efectivo
-                                        </div>
+                                    <label class="flex items-center gap-2 bg-sand-50 border border-sand-200 rounded-xl px-3 py-2 cursor-pointer font-semibold">
+                                        <input type="radio" name="payment-method" value="Efectivo" class="accent-navy-900">
+                                        <span>Efectivo</span>
                                     </label>
                                 </div>
                             </div>
-
                             <div>
-                                <label for="customer-notes" class="block text-xs font-semibold text-slate-700 mb-1">Nota adicional (Opcional)</label>
-                                <input type="text" id="customer-notes" placeholder="Ej: Portón negro, llamar al llegar..." class="w-full bg-sand-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-gold-500 focus:border-gold-500 outline-none">
+                                <label for="customer-notes" class="block text-xs font-bold text-slate-700 mb-1">Nota adicional (opcional)</label>
+                                <input type="text" id="customer-notes" placeholder="Ej: Sin cebolla, timbre malo, etc." class="w-full bg-sand-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-navy-900 outline-none focus:border-gold-500">
                             </div>
                         </div>
-
-                        <div class="bg-navy-950 text-white rounded-2xl p-4 space-y-2 border border-gold-500/20">
-                            <div class="flex justify-between text-xs text-slate-300">
-                                <span>Subtotal platos</span>
-                                <span id="summary-subtotal">$0</span>
+                        <div class="pt-2 border-t border-sand-100 space-y-1 text-xs">
+                            <div class="flex justify-between text-slate-500">
+                                <span>Subtotal</span>
+                                <span id="summary-subtotal" class="font-bold text-navy-900">$0</span>
                             </div>
-                            <div class="flex justify-between text-xs text-slate-300">
-                                <span>Costo de delivery</span>
-                                <span id="summary-delivery" class="text-gold-400 font-semibold">Selecciona sector</span>
+                            <div class="flex justify-between text-slate-500">
+                                <span>Costo Delivery</span>
+                                <span id="summary-delivery" class="font-bold text-navy-900">Selecciona sector</span>
                             </div>
-                            <div class="border-t border-white/10 pt-2 flex justify-between items-center">
-                                <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Total a Pagar</span>
-                                <span id="summary-total" class="text-xl font-extrabold text-gold-400">$0</span>
+                            <div class="flex justify-between text-sm font-extrabold text-navy-900 pt-1 border-t border-sand-100">
+                                <span>Total a Pagar</span>
+                                <span id="summary-total" class="text-emerald-700">$0</span>
                             </div>
                         </div>
                     </div>
@@ -422,13 +426,34 @@
                             <div>
                                 <h4 class="text-xs font-extrabold uppercase tracking-wider text-navy-900 flex items-center gap-1.5">
                                     <i class="fa-solid fa-database text-emerald-600"></i>
-                                    Repositorio de Pedidos (CSV para Métricas)
+                                    Repositorio Centralizado de Pedidos (Google Sheets + CSV)
                                 </h4>
-                                <p class="text-[11px] text-slate-500 mt-0.5">Cada pedido enviado alimenta este registro listo para Excel / SQL / Power BI.</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">Centraliza todos los pedidos recibidos desde celulares y descárgalos en CSV.</p>
                             </div>
                             <span id="orders-repo-count-badge" class="bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold px-2.5 py-1 rounded-lg">
                                 0 pedidos
                             </span>
+                        </div>
+
+                        <!-- Conexión a Google Sheets centralizado -->
+                        <div class="bg-sand-50 border border-sand-200 rounded-xl p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="admin-sheets-webhook" class="text-[11px] font-extrabold text-navy-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-cloud-arrow-up text-emerald-600"></i>
+                                    URL Google Apps Script (Nube Centralizada)
+                                </label>
+                                <span id="sheets-status-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Sin conectar</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="url" id="admin-sheets-webhook" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-medium text-navy-900 outline-none focus:border-gold-500">
+                                <button type="button" onclick="saveSheetsWebhookUrl()" class="bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition shrink-0">
+                                    Guardar URL
+                                </button>
+                                <button type="button" onclick="syncOrdersFromCloud()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition shrink-0 flex items-center justify-center gap-1">
+                                    <i class="fa-solid fa-rotate"></i>
+                                    <span>Sincronizar Nube</span>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="grid grid-cols-3 gap-2 bg-sand-50 p-2.5 rounded-xl border border-sand-200 text-center">
@@ -457,13 +482,9 @@
                                 <input type="file" accept=".csv,text/csv" onchange="importOrdersCSV(event)" class="hidden">
                             </label>
                             <button type="button" onclick="clearOrdersRepository()" class="bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 font-bold text-xs py-2.5 px-3 rounded-xl transition">
-                                Limpiar Registro
+                                Limpiar Local
                             </button>
                         </div>
-
-                        <p class="text-[10px] text-slate-500 bg-sand-50 border border-sand-200 rounded-xl px-3 py-2 leading-relaxed">
-                            <strong class="text-navy-900">¿Dónde se guarda?</strong> Se acumula automáticamente en este navegador (mismo dominio y equipo: ej. <code>localhost:8080</code> o <code>deliciasdelpuerto.net</code>) hasta que presiones <strong>Descargar Repositorio CSV</strong>. Si quieres centralizar pedidos de distintos dispositivos en una base de datos en la nube, avísame y lo conectamos a Google Sheets.
-                        </p>
 
                         <div id="orders-repo-preview" class="max-h-36 overflow-y-auto divide-y divide-slate-100 border-t border-slate-100 pt-2 text-[11px]">
                             <!-- Últimos pedidos registrados -->
@@ -635,6 +656,7 @@
         const DEFAULT_APP_CONFIG = {
             activeShift: "lunch",
             adminPinHash: "cfa7efe4f1b79b62a50d53a54c7c92a4c3e26be6c15f9b5e67d3be37f7f29e0b",
+            sheetsWebhookUrl: "https://script.google.com/macros/s/AKfycbzsvC_EnKafGe2GITPJ_oZgTqh6HDzv-SXrTxwt6pkIcxhKVWQBmHniif4tI8XujPVyHA/exec",
             eveningUseCategoryPhotos: true,
             eveningCategoryPhotos: { ...EVENING_CATEGORY_PHOTOS },
             business: {
@@ -812,6 +834,7 @@
                     return {
                         activeShift: parsed.activeShift || DEFAULT_APP_CONFIG.activeShift,
                         adminPinHash: parsed.adminPinHash || DEFAULT_APP_CONFIG.adminPinHash,
+                        sheetsWebhookUrl: parsed.sheetsWebhookUrl !== undefined ? parsed.sheetsWebhookUrl : DEFAULT_APP_CONFIG.sheetsWebhookUrl,
                         eveningUseCategoryPhotos: parsed.eveningUseCategoryPhotos !== undefined ? parsed.eveningUseCategoryPhotos : DEFAULT_APP_CONFIG.eveningUseCategoryPhotos,
                         eveningCategoryPhotos: { ...DEFAULT_APP_CONFIG.eveningCategoryPhotos, ...(parsed.eveningCategoryPhotos || {}) },
                         business: { ...DEFAULT_APP_CONFIG.business, ...(parsed.business || {}) },
@@ -865,7 +888,14 @@
 
         function getActiveMenusList() {
             const source = isEveningShift() ? (appConfig.eveningMenus || []) : (appConfig.menus || []);
-            return source.filter(item => item.active !== false);
+            const activeItems = source.filter(item => item.active !== false);
+            if (!isEveningShift()) {
+                const eveningDrinks = (appConfig.eveningMenus || []).filter(item => item.active !== false && item.category === "Bebidas");
+                const existingIds = new Set(activeItems.map(i => i.id));
+                const extraDrinks = eveningDrinks.filter(d => !existingIds.has(d.id));
+                return [...activeItems, ...extraDrinks];
+            }
+            return activeItems;
         }
 
         function getEffectiveMenuDateTitle() {
@@ -1013,6 +1043,10 @@
 
         function switchShift(shiftName) {
             if (shiftName !== "lunch" && shiftName !== "evening") return;
+            if (appConfig.activeShift !== shiftName && cart.length > 0) {
+                cart = [];
+                showToast("Turno cambiado: carrito reiniciado para evitar mezclar turnos");
+            }
             appConfig.activeShift = shiftName;
             activeCategory = "all";
             try {
@@ -1023,6 +1057,89 @@
             updateUI();
         }
 
+        function addDrinkQuickly(drinkId, flavor) {
+            const drink = (appConfig.eveningMenus || []).find(m => m.id === drinkId);
+            if (!drink || drink.available === false) return;
+
+            const shiftTag = isEveningShift() ? "TARDE" : "ALMUERZO";
+            const chosenOption = flavor || (drink.options && drink.options[0]) || "";
+            const displayName = `${drink.category} - ${drink.name}`;
+            const cartKey = `${shiftTag}::${drink.id}::${chosenOption}`;
+            const existing = cart.find(c => c.key === cartKey);
+
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    key: cartKey,
+                    menuId: drink.id,
+                    shift: shiftTag,
+                    code: drink.code || "",
+                    name: displayName,
+                    option: chosenOption,
+                    price: Number(drink.price),
+                    qty: 1
+                });
+            }
+
+            showToast(`${drink.name}${chosenOption ? " (" + chosenOption + ")" : ""} agregado`);
+            renderMenu();
+            updateUI();
+        }
+
+        function renderCheckoutDrinksUpsell() {
+            const box = document.getElementById("checkout-drinks-upsell");
+            const listEl = document.getElementById("checkout-drinks-list");
+            if (!box || !listEl) return;
+
+            const drinks = (appConfig.eveningMenus || []).filter(m => m.category === "Bebidas" && m.active !== false && m.available !== false);
+            if (drinks.length === 0) {
+                box.classList.add("hidden");
+                return;
+            }
+
+            box.classList.remove("hidden");
+            listEl.innerHTML = drinks.map(d => {
+                const defaultFlavor = (d.options && d.options[0]) || "";
+                return `
+                    <button type="button" onclick="addDrinkQuickly('${d.id}', '${defaultFlavor.replace(/'/g, "\\'")}')" class="flex items-center justify-between gap-2 bg-sand-50 hover:bg-navy-900 hover:text-white border border-sand-200 rounded-xl px-2.5 py-2 text-left transition group">
+                        <div class="min-w-0">
+                            <p class="text-[11px] font-bold truncate">${d.name}</p>
+                            <p class="text-[10px] text-slate-400 group-hover:text-gold-300 truncate">${defaultFlavor || "Bebida"}</p>
+                        </div>
+                        <span class="text-[11px] font-extrabold text-navy-900 group-hover:text-gold-400 shrink-0">+ ${formatCLP(d.price)}</span>
+                    </button>
+                `;
+            }).join("");
+        }
+
+        function renderCheckoutItems() {
+            const list = document.getElementById("checkout-items-list");
+            if (cart.length === 0) {
+                list.innerHTML = `<p class="text-xs text-slate-400 py-2">Tu orden está vacía.</p>`;
+                renderCheckoutDrinksUpsell();
+                return;
+            }
+
+            list.innerHTML = cart.map(item => `
+                <div class="py-3 flex items-center justify-between gap-3">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-bold text-navy-900">
+                            ${item.code ? `<span class="text-gold-600">${item.code}:</span> ` : ''}${item.name}
+                        </p>
+                        ${item.option ? `<p class="text-[11px] text-slate-500">${item.option}</p>` : ''}
+                        <p class="text-xs font-bold text-slate-700 mt-0.5">${formatCLP(item.price * item.qty)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-sand-100 rounded-xl p-1 shrink-0 border border-sand-200">
+                        <button type="button" onclick="updateItemQty('${item.key.replace(/'/g, "\\'")}', -1)" class="w-7 h-7 rounded-lg bg-white text-slate-700 hover:bg-slate-200 font-bold text-sm flex items-center justify-center">-</button>
+                        <span class="w-5 text-center text-xs font-extrabold text-navy-900">${item.qty}</span>
+                        <button type="button" onclick="updateItemQty('${item.key.replace(/'/g, "\\'")}', 1)" class="w-7 h-7 rounded-lg bg-navy-900 text-white hover:bg-navy-800 font-bold text-sm flex items-center justify-center">+</button>
+                    </div>
+                </div>
+            `).join("");
+            renderCheckoutDrinksUpsell();
+        }
+
         function renderDeliveryZones() {
             const zones = appConfig.deliveryZones || DEFAULT_APP_CONFIG.deliveryZones;
             const summaryList = document.getElementById("zones-summary-list");
@@ -1030,8 +1147,8 @@
 
             if (summaryList) {
                 summaryList.innerHTML = zones.map(z => `
-                    <div class="bg-sand-50 border border-sand-200 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                        <span class="font-semibold text-slate-700 truncate">${z.name}</span>
+                    <div class="bg-sand-50 border border-sand-200 rounded-xl px-3 py-2 flex items-center justify-between gap-1.5">
+                        <span class="text-slate-600 font-medium truncate">${z.name}</span>
                         <span class="font-extrabold text-navy-900 shrink-0">${formatCLP(z.fee)}</span>
                     </div>
                 `).join("");
@@ -1173,7 +1290,70 @@
 
             ordersRepo.unshift(entry);
             saveOrdersRepo(ordersRepo);
+            sendOrderToCloudSheet(entry);
             renderOrdersRepoPanel();
+        }
+
+        function sendOrderToCloudSheet(entry) {
+            const webhookUrl = (appConfig.sheetsWebhookUrl || "").trim();
+            if (!webhookUrl) return;
+            try {
+                fetch(webhookUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(entry)
+                }).catch(() => {});
+            } catch (e) {
+                console.warn("No se pudo enviar pedido a la nube:", e);
+            }
+        }
+
+        function saveSheetsWebhookUrl() {
+            const input = document.getElementById("admin-sheets-webhook");
+            if (!input) return;
+            appConfig.sheetsWebhookUrl = input.value.trim();
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+            } catch (e) {}
+            renderOrdersRepoPanel();
+            showToast(appConfig.sheetsWebhookUrl ? "URL de Google Sheets guardada" : "URL desconectada");
+        }
+
+        async function syncOrdersFromCloud() {
+            const webhookUrl = (appConfig.sheetsWebhookUrl || "").trim();
+            if (!webhookUrl) {
+                showToast("Primero pega y guarda la URL de Google Apps Script");
+                return;
+            }
+            showToast("Sincronizando pedidos desde Google Sheets...");
+            try {
+                const res = await fetch(webhookUrl, { method: "GET" });
+                const data = await res.json();
+                if (Array.isArray(data.orders)) {
+                    const existingIds = new Set(ordersRepo.map(o => o.order_id));
+                    let added = 0;
+                    data.orders.forEach(item => {
+                        if (item.order_id && !existingIds.has(item.order_id)) {
+                            existingIds.add(item.order_id);
+                            ordersRepo.push({
+                                ...item,
+                                cantidad_platos: Number(item.cantidad_platos) || 0,
+                                subtotal_clp: Number(item.subtotal_clp) || 0,
+                                delivery_clp: Number(item.delivery_clp) || 0,
+                                total_clp: Number(item.total_clp) || 0
+                            });
+                            added++;
+                        }
+                    });
+                    ordersRepo.sort((a, b) => `${b.fecha} ${b.hora}`.localeCompare(`${a.fecha} ${a.hora}`));
+                    saveOrdersRepo(ordersRepo);
+                    renderOrdersRepoPanel();
+                    showToast(added > 0 ? `Sincronizados ${added} pedidos nuevos` : "Todo al día con Google Sheets");
+                }
+            } catch (e) {
+                showToast("No se pudo leer desde Google Sheets (revisa permisos)");
+            }
         }
 
         function renderOrdersRepoPanel() {
@@ -1182,20 +1362,18 @@
             const totalRevenueEl = document.getElementById("metric-total-revenue");
             const avgTicketEl = document.getElementById("metric-avg-ticket");
             const previewEl = document.getElementById("orders-repo-preview");
+            const webhookInput = document.getElementById("admin-sheets-webhook");
+            const statusBadge = document.getElementById("sheets-status-badge");
 
-            const count = ordersRepo.length;
-            const revenue = ordersRepo.reduce((sum, o) => sum + (Number(o.total_clp) || 0), 0);
-            const avg = count > 0 ? Math.round(revenue / count) : 0;
-
-            if (countBadge) countBadge.textContent = `${count} ${count === 1 ? "pedido" : "pedidos"}`;
-            if (totalOrdersEl) totalOrdersEl.textContent = String(count);
-            if (totalRevenueEl) totalRevenueEl.textContent = formatCLP(revenue);
-            if (avgTicketEl) avgTicketEl.textContent = formatCLP(avg);
-
-            if (!previewEl) return;
-            if (count === 0) {
-                previewEl.innerHTML = `<p class="text-slate-400 py-3 text-center">Aún no hay pedidos registrados en este navegador.</p>`;
-                return;
+            if (webhookInput && document.activeElement !== webhookInput) {
+                webhookInput.value = appConfig.sheetsWebhookUrl || "";
+            }
+            if (statusBadge) {
+                const connected = Boolean((appConfig.sheetsWebhookUrl || "").trim());
+                statusBadge.textContent = connected ? "Conectado a Nube" : "Sin conectar";
+                statusBadge.className = connected
+                    ? "text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800"
+                    : "text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800";
             }
 
             previewEl.innerHTML = ordersRepo.slice(0, 8).map(o => `
@@ -1318,9 +1496,6 @@
             showToast("Repositorio de pedidos limpiado");
         }
 
-        // =====================================================================
-        // TARJETA DE PRODUCTO CON FOTOGRAFÍA ESTÁNDAR UNIFORME Y SIN ZOOM EXCESIVO
-        // =====================================================================
         function buildDishCardHTML(item) {
             const isAvailable = item.available !== false;
             const hasOptions = item.options && item.options.length > 0;
@@ -1588,37 +1763,16 @@
                 floatingBar.classList.remove("hidden");
                 document.getElementById("cart-badge-count").textContent = totalItems;
                 document.getElementById("cart-bar-subtotal").textContent = formatCLP(subtotal);
+                const previewEl = document.getElementById("cart-bar-items-preview");
+                if (previewEl) {
+                    previewEl.textContent = cart.map(c => `${c.qty}x ${c.name}`).join(" • ");
+                }
             } else {
                 floatingBar.classList.add("hidden");
             }
 
             renderCheckoutItems();
             updateTotals();
-        }
-
-        function renderCheckoutItems() {
-            const list = document.getElementById("checkout-items-list");
-            if (cart.length === 0) {
-                list.innerHTML = `<p class="text-xs text-slate-400 py-2">Tu orden está vacía.</p>`;
-                return;
-            }
-
-            list.innerHTML = cart.map(item => `
-                <div class="py-3 flex items-center justify-between gap-3">
-                    <div class="min-w-0 flex-1">
-                        <p class="text-xs font-bold text-navy-900">
-                            ${item.code ? `<span class="text-gold-600">${item.code}:</span> ` : ''}${item.name}
-                        </p>
-                        ${item.option ? `<p class="text-[11px] text-slate-500">${item.option}</p>` : ''}
-                        <p class="text-xs font-bold text-slate-700 mt-0.5">${formatCLP(item.price * item.qty)}</p>
-                    </div>
-                    <div class="flex items-center gap-2 bg-sand-100 rounded-xl p-1 shrink-0 border border-sand-200">
-                        <button type="button" onclick="updateItemQty('${item.key.replace(/'/g, "\\'")}', -1)" class="w-7 h-7 rounded-lg bg-white text-slate-700 hover:bg-slate-200 font-bold text-sm flex items-center justify-center">-</button>
-                        <span class="w-5 text-center text-xs font-extrabold text-navy-900">${item.qty}</span>
-                        <button type="button" onclick="updateItemQty('${item.key.replace(/'/g, "\\'")}', 1)" class="w-7 h-7 rounded-lg bg-navy-900 text-white hover:bg-navy-800 font-bold text-sm flex items-center justify-center">+</button>
-                    </div>
-                </div>
-            `).join("");
         }
 
         function updateTotals() {
@@ -1662,6 +1816,7 @@
             const deliveryFee = getDeliveryFee();
             const subtotal = getSubtotal();
             const total = subtotal + deliveryFee;
+            const totalUnits = cart.reduce((sum, i) => sum + i.qty, 0);
 
             const name = document.getElementById("customer-name").value.trim() || "No indicado";
             const address = document.getElementById("customer-address").value.trim() || "No indicada";
@@ -1669,18 +1824,21 @@
             const paymentRadio = document.querySelector('input[name="payment-method"]:checked');
             const payment = paymentRadio ? paymentRadio.value : "Transferencia";
 
-            let msg = `PEDIDO ${b.name}\n`;
-            msg += `${getEffectiveMenuDateTitle()} (${isEveningShift() ? "Tarde" : "Almuerzo"})\n`;
+            const shiftsInCart = [...new Set(cart.map(i => i.shift === "TARDE" ? "Carta Tarde" : "Almuerzo"))];
+            const shiftHeader = shiftsInCart.length > 1 ? shiftsInCart.join(" + ") : (shiftsInCart[0] || (isEveningShift() ? "Carta Tarde" : "Almuerzo"));
+
+            let msg = `PEDIDO CONSOLIDADO ${b.name}\n`;
+            msg += `Turno: ${shiftHeader} (${totalUnits} ${totalUnits === 1 ? "producto" : "productos"})\n`;
             msg += `--------------------------------\n`;
 
-            cart.forEach(item => {
+            cart.forEach((item, idx) => {
                 const optText = item.option ? ` (${item.option})` : "";
-                const prefix = item.code ? `*${item.code}:* ` : "";
-                msg += `*${item.qty}x* ${prefix}${item.name}${optText} — ${formatCLP(item.price * item.qty)}\n`;
+                const prefix = item.code ? `[${item.code}] ` : "";
+                msg += `${idx + 1}. *${item.qty}x* ${prefix}${item.name}${optText} — ${formatCLP(item.price * item.qty)}\n`;
             });
 
             msg += `--------------------------------\n`;
-            msg += `*Subtotal:* ${formatCLP(subtotal)}\n`;
+            msg += `*Subtotal (${totalUnits} platos):* ${formatCLP(subtotal)}\n`;
             msg += `*Delivery (${zoneName}):* ${formatCLP(deliveryFee)}\n`;
             msg += `*TOTAL A PAGAR: ${formatCLP(total)}*\n\n`;
             msg += `*Cliente:* ${name}\n`;
@@ -1730,10 +1888,10 @@
 
             errorBox.classList.add("hidden");
 
-            // 1. Alimenta el repositorio CSV de pedidos para métricas y base de datos
+            // 1. Registra el pedido en el repositorio CSV local
             recordOrderInRepository();
 
-            // 2. Abre WhatsApp con el pedido formateado
+            // 2. Abre WhatsApp con el pedido consolidado
             const whatsappUrl = `https://wa.me/${appConfig.business.whatsappPhone}?text=${encodeURIComponent(buildWhatsAppMessage())}`;
             window.open(whatsappUrl, "_blank", "noopener,noreferrer");
         }
@@ -2044,37 +2202,36 @@
         }
 
         function adminUpdateImageUrl(index, url) {
-    adminDraftMenus[index].image = url.trim();
-    renderAdminItems();
-}
+            adminDraftMenus[index].image = url.trim();
+            renderAdminItems();
+        }
 
-function slugifyPhotoName(text) {
-    return (text || "plato")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "") || "plato";
-}
+        function slugifyPhotoName(text) {
+            return (text || "plato")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-+|-+$/g, "") || "plato";
+        }
 
-function getSuggestedFolderPath(item, index, isEveAdmin) {
-    const folder = isEveAdmin ? "imagen/tarde" : "imagen/dia";
-    const baseName = item?.id && !String(item.id).startsWith("item-")
-        ? slugifyPhotoName(item.id)
-        : `${slugifyPhotoName(item.name)}-${index + 1}`;
-    return `${folder}/${baseName}.jpg`;
-}
+        function getSuggestedFolderPath(item, index, isEveAdmin) {
+            const folder = isEveAdmin ? "imagen/tarde" : "imagen/dia";
+            const baseName = item?.id && !String(item.id).startsWith("item-")
+                ? slugifyPhotoName(item.id)
+                : `${slugifyPhotoName(item.name)}-${index + 1}`;
+            return `${folder}/${baseName}.jpg`;
+        }
 
-function applySuggestedPhotoPath(index, isEveAdmin) {
-    const item = adminDraftMenus[index];
-    if (!item) return;
-    item.image = getSuggestedFolderPath(item, index, isEveAdmin);
-    item.showImage = true;
-    renderAdminItems();
-    showToast("Ruta permanente asignada: sube la foto con ese nombre a la carpeta");
-}
+        function applySuggestedPhotoPath(index, isEveAdmin) {
+            const item = adminDraftMenus[index];
+            if (!item) return;
+            item.image = getSuggestedFolderPath(item, index, isEveAdmin);
+            item.showImage = true;
+            renderAdminItems();
+            showToast("Ruta permanente asignada: sube la foto con ese nombre a la carpeta");
+        }
 
-// Recorte y estandarización automática a proporción 16:10 (800x500 px) al subir foto
         function handleDishPhotoUpload(event, index) {
             const file = event.target.files[0];
             if (!file) return;
@@ -2084,7 +2241,7 @@ function applySuggestedPhotoPath(index, isEveAdmin) {
                 const img = new Image();
                 img.onload = function() {
                     const targetW = 800;
-                    const targetH = 450; // Proporción panorámica estándar 16:9 más compacta
+                    const targetH = 450;
                     const targetRatio = targetW / targetH;
                     const srcRatio = img.width / img.height;
 

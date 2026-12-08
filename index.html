@@ -1142,8 +1142,10 @@
             const hasOptions = Array.isArray(item.options) && item.options.length > 0;
             const resolvedImage = resolveMenuItemImage(item);
             const hasImage = resolvedImage.length > 0;
-            const codeBadge = item.code
-                ? `<span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-gold-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md mb-1">Menú ${escapeHtml(item.code)}</span>`
+            const rawCode = String(item.code || "").trim();
+            const formattedCode = /^men[uú]\b/i.test(rawCode) ? rawCode : `Menú ${rawCode}`;
+            const codeBadge = rawCode
+                ? `<span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-gold-600 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md mb-1">${escapeHtml(formattedCode)}</span>`
                 : `<span class="inline-block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">${escapeHtml(item.category || "")}</span>`;
 
             const cleanOptionsLabel = (item.optionsLabel || "Elige tu agregado").replace(/:+\s*$/, "");
@@ -1345,7 +1347,7 @@
                 floatingBar.classList.remove("hidden");
                 document.getElementById("cart-badge-count").textContent = totalUnits;
                 document.getElementById("cart-bar-subtotal").textContent = `${formatCLP(subtotal)} (${totalUnits} ${totalUnits === 1 ? "plato" : "platos"})`;
-                const previewText = cart.map(item => `${item.qty}x ${item.name}`).join(" • ");
+                const previewText = cart.map(item => `${item.qty}x ${item.name}${item.option ? ` (${item.option})` : ""}`).join(" • ");
                 const previewEl = document.getElementById("cart-bar-items-preview");
                 if (previewEl) previewEl.textContent = previewText;
             } else {

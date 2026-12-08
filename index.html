@@ -231,7 +231,7 @@
                         </div>
                         <div>
                             <h3 class="text-sm font-bold">Acceso Administrador</h3>
-                            <p class="text-[11px] text-slate-400">Gestión de carta y repositorio CSV</p>
+                            <p class="text-[11px] text-slate-400">Clave sincronizada con Google Sheets</p>
                         </div>
                     </div>
                     <button type="button" onclick="closeAdminAuthModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
@@ -256,7 +256,7 @@
                         </p>
                     </div>
 
-                    <button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-bold py-3 rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
+                    <button type="submit" id="admin-auth-submit-btn" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-bold py-3 rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-unlock text-gold-400"></i>
                         <span>Entrar al Panel</span>
                     </button>
@@ -363,19 +363,35 @@
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Medio de Pago</label>
                                 <div id="payment-methods-grid" class="grid grid-cols-2 gap-2 text-xs">
                                     <label class="flex items-center gap-2 bg-sand-50 border border-sand-200 rounded-xl px-3 py-2 cursor-pointer font-semibold">
-                                        <input type="radio" name="payment-method" value="Transferencia" checked class="accent-navy-900">
+                                        <input type="radio" name="payment-method" value="Transferencia" checked onchange="handlePaymentMethodChange()" class="accent-navy-900">
                                         <span>Transferencia</span>
                                     </label>
                                     <label class="flex items-center gap-2 bg-sand-50 border border-sand-200 rounded-xl px-3 py-2 cursor-pointer font-semibold">
-                                        <input type="radio" name="payment-method" value="Efectivo" class="accent-navy-900">
+                                        <input type="radio" name="payment-method" value="Efectivo" onchange="handlePaymentMethodChange()" class="accent-navy-900">
                                         <span>Efectivo</span>
                                     </label>
                                     <label id="payment-card-pickup-option" class="hidden col-span-2 flex items-center gap-2 bg-amber-50/70 border border-amber-200 rounded-xl px-3 py-2 cursor-pointer font-semibold text-navy-900">
-                                        <input type="radio" name="payment-method" value="Tarjeta en Local" class="accent-navy-900">
+                                        <input type="radio" name="payment-method" value="Tarjeta en Local" onchange="handlePaymentMethodChange()" class="accent-navy-900">
                                         <span><i class="fa-regular fa-credit-card text-gold-600 mr-1"></i>Tarjeta en Local (Débito / Crédito)</span>
                                     </label>
                                 </div>
                             </div>
+
+                            <!-- Aviso visual de datos bancarios cuando es Delivery + Transferencia -->
+                            <div id="bank-transfer-info-box" class="bg-emerald-50/90 border border-emerald-200 rounded-xl p-3 text-[11px] text-slate-700 space-y-1">
+                                <p class="font-extrabold text-emerald-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-building-columns text-emerald-600"></i>
+                                    <span>Datos para Transferencia (se enviarán junto a tu pedido):</span>
+                                </p>
+                                <div class="grid grid-cols-[95px_1fr] gap-x-2 gap-y-0.5 font-medium text-slate-800 pt-0.5">
+                                    <span class="text-slate-500">Banco:</span><strong>Scotiabank</strong>
+                                    <span class="text-slate-500">Rut:</span><strong>77.026.688-2</strong>
+                                    <span class="text-slate-500">Nombre:</span><strong>Delicias Del Puerto SpA</strong>
+                                    <span class="text-slate-500">Nro. Cta. Cte:</span><strong>990698430</strong>
+                                    <span class="text-slate-500">Email:</span><strong>admin@deliciasdelpuerto.net</strong>
+                                </div>
+                            </div>
+
                             <div>
                                 <label for="customer-notes" class="block text-xs font-bold text-slate-700 mb-1">Nota adicional (opcional)</label>
                                 <input type="text" id="customer-notes" placeholder="Ej: Sin cebolla, hora retiro, timbre malo, etc." class="w-full bg-sand-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-navy-900 outline-none focus:border-gold-500">
@@ -431,7 +447,7 @@
                         <i class="fa-solid fa-utensils text-gold-400"></i>
                         <div>
                             <h3 class="text-base font-bold leading-tight">Administración del Restaurante</h3>
-                            <p class="text-[11px] text-slate-400">Edición de carta, fotos estándar y descarga CSV de pedidos</p>
+                            <p class="text-[11px] text-slate-400">Edición de carta, clave en Google Sheets y repositorio CSV</p>
                         </div>
                     </div>
                     <button type="button" onclick="closeAdminModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
@@ -548,15 +564,15 @@
                             </div>
                         </div>
 
-                        <!-- Cambiar clave de acceso del administrador -->
+                        <!-- Cambiar clave de acceso del administrador (sincronizada en Google Sheets) -->
                         <div class="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div class="text-[11px] text-slate-600">
-                                <span class="font-bold text-navy-900">Seguridad del panel:</span> Cambia tu PIN o cierra sesión.
+                                <span class="font-bold text-navy-900">Seguridad (Excel / Sheets):</span> Cambia la contraseña centralizada o cierra sesión.
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <input type="password" id="admin-new-pin" placeholder="Nueva clave (mín. 4)" class="bg-sand-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold w-40">
+                                <input type="password" id="admin-new-pin" autocomplete="new-password" placeholder="Nueva clave (mín. 4)" class="bg-sand-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold w-40">
                                 <button type="button" onclick="updateAdminPin()" class="bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs px-3 py-1.5 rounded-xl transition">
-                                    Cambiar Clave
+                                    Guardar Clave
                                 </button>
                                 <button type="button" onclick="lockAdminSession()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs px-3 py-1.5 rounded-xl transition">
                                     Bloquear
@@ -683,10 +699,13 @@
             "Bebidas": "imagen/tarde/bebidas.jpg"
         };
 
+        // SHA-256 de "Acertij0" como clave inicial por defecto (sincronizada con Google Sheets)
+        const DEFAULT_ADMIN_HASH = "e790c1497be176e1f2ebbd4e373f33980c248cbba223f5e766b02be3d5c03bb2";
+
         const DEFAULT_APP_CONFIG = {
             activeShift: "lunch",
             eveningEnabled: false,
-            adminPinHash: "cfa7efe4f1b79b62a50d53a54c7c92a4c3e26be6c15f9b5e67d3be37f7f29e0b",
+            adminPinHash: DEFAULT_ADMIN_HASH,
             sheetsWebhookUrl: "https://script.google.com/macros/s/AKfycbzsvC_EnKafGe2GITPJ_oZgTqh6HDzv-SXrTxwt6pkIcxhKVWQBmHniif4tI8XujPVyHA/exec",
             business: {
                 name: "DELICIAS DEL PUERTO",
@@ -907,7 +926,7 @@
             ]
         };
 
-        const STORAGE_KEY = "delicias_puerto_config_v6";
+        const STORAGE_KEY = "delicias_puerto_config_v7";
         const ORDERS_REPO_KEY = "delicias_puerto_orders_repo_v1";
         let appConfig = loadConfig();
         let ordersRepository = loadOrdersRepository();
@@ -931,14 +950,14 @@
 
         function loadConfig() {
             try {
-                const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("delicias_puerto_config_v5");
+                const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("delicias_puerto_config_v6");
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     const eveningEnabled = parsed.eveningEnabled !== undefined ? Boolean(parsed.eveningEnabled) : DEFAULT_APP_CONFIG.eveningEnabled;
                     return {
                         activeShift: eveningEnabled ? (parsed.activeShift || DEFAULT_APP_CONFIG.activeShift) : "lunch",
                         eveningEnabled,
-                        adminPinHash: parsed.adminPinHash || DEFAULT_APP_CONFIG.adminPinHash,
+                        adminPinHash: parsed.adminPinHash || DEFAULT_ADMIN_HASH,
                         sheetsWebhookUrl: parsed.sheetsWebhookUrl !== undefined ? parsed.sheetsWebhookUrl : DEFAULT_APP_CONFIG.sheetsWebhookUrl,
                         business: { ...DEFAULT_APP_CONFIG.business, ...(parsed.business || {}) },
                         eveningUseCategoryPhotos: parsed.eveningUseCategoryPhotos !== undefined ? parsed.eveningUseCategoryPhotos : DEFAULT_APP_CONFIG.eveningUseCategoryPhotos,
@@ -1325,6 +1344,23 @@
             return modeRadio ? modeRadio.value === "pickup" : false;
         }
 
+        function getSelectedPaymentMethod() {
+            const paymentRadio = document.querySelector('input[name="payment-method"]:checked');
+            return paymentRadio ? paymentRadio.value : "Transferencia";
+        }
+
+        function updateBankTransferBoxVisibility() {
+            const bankBox = document.getElementById("bank-transfer-info-box");
+            if (!bankBox) return;
+            const showBank = !isPickupMode() && getSelectedPaymentMethod() === "Transferencia";
+            bankBox.classList.toggle("hidden", !showBank);
+        }
+
+        function handlePaymentMethodChange() {
+            updateBankTransferBoxVisibility();
+            updateTotals();
+        }
+
         function handleDeliveryModeChange() {
             const pickup = isPickupMode();
             const zoneField = document.getElementById("delivery-zone-field");
@@ -1340,6 +1376,7 @@
                     if (fallbackRadio) fallbackRadio.checked = true;
                 }
             }
+            updateBankTransferBoxVisibility();
             updateTotals();
         }
 
@@ -1501,8 +1538,7 @@
             const name = document.getElementById("customer-name").value.trim() || "No indicado";
             const address = pickup ? "Retiro en Local" : (document.getElementById("customer-address").value.trim() || "No indicada");
             const notes = document.getElementById("customer-notes").value.trim();
-            const paymentRadio = document.querySelector('input[name="payment-method"]:checked');
-            const payment = paymentRadio ? paymentRadio.value : "Transferencia";
+            const payment = getSelectedPaymentMethod();
 
             const shiftsInCart = [...new Set(cart.map(i => i.shift === "TARDE" ? "Carta Tarde" : "Almuerzo"))];
             const shiftHeader = shiftsInCart.length > 1 ? shiftsInCart.join(" + ") : (shiftsInCart[0] || (isEveningShift() ? "Carta Tarde" : "Almuerzo"));
@@ -1532,7 +1568,17 @@
             }
             msg += `*Pago:* ${payment}\n`;
             if (notes) msg += `*Nota:* ${notes}\n`;
-            msg += `_Horario ${pickup ? "retiro" : "entrega"}: ${getActiveDeliveryHours()}_`;
+
+            if (!pickup && payment === "Transferencia") {
+                msg += `\n*Transferencias*\n`;
+                msg += `Banco\t: Scotiabank\n`;
+                msg += `Rut\t: 77.026.688-2\n`;
+                msg += `Nombre \t: Delicias Del Puerto SpA\n`;
+                msg += `Nro. Cta. Cte: 990698430\n`;
+                msg += `Email\t: admin@deliciasdelpuerto.net\n`;
+            }
+
+            msg += `\n_Horario ${pickup ? "retiro" : "entrega"}: ${getActiveDeliveryHours()}_`;
 
             return msg;
         }
@@ -1576,8 +1622,7 @@
             const cliente = (document.getElementById("customer-name")?.value || "").trim();
             const direccion = pickup ? "Retiro en Local" : (document.getElementById("customer-address")?.value || "").trim();
             const nota = (document.getElementById("customer-notes")?.value || "").trim();
-            const paymentRadio = document.querySelector('input[name="payment-method"]:checked');
-            const medioPago = paymentRadio ? paymentRadio.value : "Transferencia";
+            const medioPago = getSelectedPaymentMethod();
             const totalPlatos = cart.reduce((sum, item) => sum + item.qty, 0);
             const detalleProductos = cart.map(item => {
                 const opt = item.option ? ` (${item.option})` : "";
@@ -1772,7 +1817,12 @@
                 badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800";
             }
             try {
-                const res = await fetch(webhookUrl, { method: "GET" });
+                const sep = webhookUrl.includes("?") ? "&" : "?";
+                const res = await fetch(`${webhookUrl}${sep}t=${Date.now()}`, {
+                    method: "GET",
+                    cache: "no-store",
+                    redirect: "follow"
+                });
                 const data = await res.json();
                 if (data && data.ok && Array.isArray(data.orders)) {
                     let added = 0;
@@ -1798,6 +1848,12 @@
                             added++;
                         }
                     });
+                    if (data.adminPinHash && typeof data.adminPinHash === "string") {
+                        appConfig.adminPinHash = data.adminPinHash.trim();
+                        try {
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+                        } catch (e) {}
+                    }
                     saveOrdersRepository();
                     renderOrdersRepositoryStats();
                     showToast(`Nube sincronizada: ${data.orders.length} totales (${added} nuevos)`);
@@ -1860,7 +1916,7 @@
         }
 
         // =====================================================================
-        // AUTENTICACIÓN Y PANEL ADMINISTRADOR
+        // AUTENTICACIÓN Y PANEL ADMINISTRADOR (CLAVE CENTRALIZADA EN SHEETS)
         // =====================================================================
         function openAdminModal() {
             if (!adminAuthenticated) {
@@ -1905,28 +1961,85 @@
             icon.className = isPwd ? "fa-solid fa-eye-slash" : "fa-solid fa-eye";
         }
 
+        async function fetchCloudAdminPinHash() {
+            const webhookUrl = (appConfig.sheetsWebhookUrl || "").trim();
+            if (!webhookUrl) return null;
+            try {
+                const sep = webhookUrl.includes("?") ? "&" : "?";
+                const res = await fetch(`${webhookUrl}${sep}mode=auth&t=${Date.now()}`, {
+                    method: "GET",
+                    cache: "no-store",
+                    redirect: "follow"
+                });
+                const data = await res.json();
+                if (data && data.ok && data.adminPinHash && typeof data.adminPinHash === "string") {
+                    return data.adminPinHash.trim();
+                }
+            } catch (e) {}
+            return null;
+        }
+
         async function submitAdminAuth(event) {
             if (event) event.preventDefault();
             const input = document.getElementById("admin-pin-input");
             const err = document.getElementById("admin-auth-error");
+            const submitBtn = document.getElementById("admin-auth-submit-btn");
             const entered = (input?.value || "").trim();
             if (!entered) {
                 if (err) err.classList.remove("hidden");
                 return;
             }
-            const enteredHash = await sha256Hex(entered);
-            const expectedHash = appConfig.adminPinHash || DEFAULT_APP_CONFIG.adminPinHash;
-            if (enteredHash && enteredHash === expectedHash) {
-                adminAuthenticated = true;
-                closeAdminAuthModal();
-                openAdminModal();
-            } else {
-                if (err) err.classList.remove("hidden");
-                if (input) {
-                    input.value = "";
-                    input.focus();
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-gold-400"></i><span>Validando con Excel...</span>`;
+            }
+
+            try {
+                const cloudHash = await fetchCloudAdminPinHash();
+                if (cloudHash) {
+                    appConfig.adminPinHash = cloudHash;
+                    try {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+                    } catch (e) {}
+                }
+
+                const enteredHash = await sha256Hex(entered);
+                const expectedHash = appConfig.adminPinHash || DEFAULT_ADMIN_HASH;
+                if (enteredHash && enteredHash === expectedHash) {
+                    adminAuthenticated = true;
+                    closeAdminAuthModal();
+                    openAdminModal();
+                } else {
+                    if (err) err.classList.remove("hidden");
+                    if (input) {
+                        input.value = "";
+                        input.focus();
+                    }
+                }
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = `<i class="fa-solid fa-unlock text-gold-400"></i><span>Entrar al Panel</span>`;
                 }
             }
+        }
+
+        function publishAdminPinHashToCloudSheet(newHash) {
+            const webhookUrl = (appConfig.sheetsWebhookUrl || "").trim();
+            if (!webhookUrl) return;
+            try {
+                fetch(webhookUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    keepalive: true,
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "save_admin_pin",
+                        adminPinHash: newHash
+                    })
+                }).catch(() => {});
+            } catch (e) {}
         }
 
         async function updateAdminPin() {
@@ -1945,8 +2058,9 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
             } catch (e) {}
+            publishAdminPinHashToCloudSheet(newHash);
             if (newPinInput) newPinInput.value = "";
-            showToast("Clave de administrador actualizada");
+            showToast("Contraseña actualizada y guardada en Google Sheets");
         }
 
         function lockAdminSession() {
@@ -2371,6 +2485,7 @@
                     const remoteEveningEnabled = remote.eveningEnabled !== undefined ? Boolean(remote.eveningEnabled) : false;
                     appConfig = {
                         ...appConfig,
+                        adminPinHash: (data.adminPinHash && typeof data.adminPinHash === "string") ? data.adminPinHash.trim() : appConfig.adminPinHash,
                         eveningEnabled: remoteEveningEnabled,
                         activeShift: remoteEveningEnabled ? (remote.activeShift || appConfig.activeShift) : "lunch",
                         eveningUseCategoryPhotos: remote.eveningUseCategoryPhotos !== undefined ? remote.eveningUseCategoryPhotos : appConfig.eveningUseCategoryPhotos,

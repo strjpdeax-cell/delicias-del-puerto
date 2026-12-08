@@ -1361,7 +1361,8 @@
             }
             showToast("Sincronizando pedidos desde Google Sheets...");
             try {
-                const res = await fetch(webhookUrl, { method: "GET" });
+                const sep = webhookUrl.includes("?") ? "&" : "?";
+                const res = await fetch(`${webhookUrl}${sep}_cb=${Date.now()}`, { method: "GET", cache: "no-store" });
                 const data = await res.json();
                 if (Array.isArray(data.orders)) {
                     const existingIds = new Set(ordersRepo.map(o => o.order_id));
@@ -2427,11 +2428,14 @@
         async function loadSharedConfigFromCloud() {
             const webhookUrl = (appConfig.sheetsWebhookUrl || "").trim();
             if (!webhookUrl) return;
+            const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
             try {
                 const sep = webhookUrl.includes("?") ? "&" : "?";
-                const res = await fetch(`${webhookUrl}${sep}mode=config&t=${Date.now()}`, {
+                const res = await fetch(`${webhookUrl}${sep}mode=config&_cb=${Date.now()}`, {
                     method: "GET",
-                    cache: "no-store"
+                    cache: "no-store",
+                    signal: controller ? controller.signal : undefined
                 });
                 const data = await res.json();
                 if (data && data.ok && data.config && typeof data.config === "object") {
@@ -2450,12 +2454,11 @@
                     try {
                         localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
                     } catch (e) {}
-                    applyGeneralConfig();
-                    renderMenu();
-                    updateUI();
                 }
             } catch (e) {
                 console.warn("Usando configuración local/por defecto:", e);
+            } finally {
+                if (timer) clearTimeout(timer);
             }
         }
 
@@ -2468,11 +2471,14 @@
             showToast("Valores originales restaurados");
         }
 
-        function initApp() {
+        async function initApp() {
             applyGeneralConfig();
             renderMenu();
             updateUI();
-            loadSharedConfigFromCloud();
+            await loadSharedConfigFromCloud();
+            applyGeneralConfig();
+            renderMenu();
+            updateUI();
         }
 
         if (document.readyState === "loading") {

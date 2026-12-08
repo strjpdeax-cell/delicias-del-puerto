@@ -1545,7 +1545,7 @@
             return `
             <article class="group bg-white rounded-2xl border border-sand-200/90 shadow-2xs overflow-hidden transition duration-300 hover:shadow-lg hover:shadow-navy-950/5 hover:border-gold-400/60 flex flex-col ${!isAvailable ? 'opacity-70' : ''}">
                 ${showImageBlock ? `
-                    <div class="relative h-36 sm:h-40 w-full bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 overflow-hidden shrink-0 flex items-center justify-center p-2">
+                    <div class="relative h-28 sm:h-32 w-full bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 overflow-hidden shrink-0 flex items-center justify-center p-2">
                         <img src="${dishImg}" alt="${item.name}" loading="lazy" onerror="this.closest('.relative').style.display='none'" class="max-h-full max-w-full w-auto h-auto rounded-lg object-contain object-center shadow-md ${!isAvailable ? 'grayscale' : ''}">
                         <div class="absolute inset-0 bg-gradient-to-t from-navy-950/75 via-transparent to-transparent pointer-events-none"></div>
 
@@ -1576,7 +1576,7 @@
                     </div>
                 ` : ''}
 
-                <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+                <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
                     <div>
                         <div class="flex items-start justify-between gap-2.5">
                             <div class="min-w-0">
@@ -1629,7 +1629,7 @@
                         ` : ''}
                     </div>
 
-                    <div class="mt-4">
+                    <div class="mt-3.5">
                         ${isAvailable ? (
                             activeOptionQty > 0 ? `
                                 <div class="flex items-center justify-between bg-sand-100 border border-gold-500/40 rounded-xl p-1">

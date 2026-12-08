@@ -2432,6 +2432,22 @@
             }
         }
 
+        async function fetchConfigJsonFromUrl(url) {
+            const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+            const timer = controller ? setTimeout(() => controller.abort(), 6000) : null;
+            try {
+                const res = await fetch(url, {
+                    method: "GET",
+                    cache: "no-store",
+                    signal: controller ? controller.signal : undefined
+                });
+                const rawText = await res.text();
+                return JSON.parse(rawText);
+            } finally {
+                if (timer) clearTimeout(timer);
+            }
+        }
+
         async function loadSharedConfigFromCloud() {
             const webhookUrl = (appConfig.sheetsWebhookUrl || "").trim();
             if (!webhookUrl) {
@@ -2439,17 +2455,13 @@
                 return;
             }
             setSyncBadge("Sincronizando...", "neutral");
-            const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-            const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
             try {
                 const sep = webhookUrl.includes("?") ? "&" : "?";
-                const res = await fetch(`${webhookUrl}${sep}mode=config&_cb=${Date.now()}`, {
-                    method: "GET",
-                    cache: "no-store",
-                    signal: controller ? controller.signal : undefined
-                });
-                const rawText = await res.text();
-                const data = JSON.parse(rawText);
+                let data = await fetchConfigJsonFromUrl(`${webhookUrl}${sep}mode=config&_cb=${Date.now()}`);
+                if (!data || !data.ok || !data.config || typeof data.config !== "object") {
+                    data = await fetchConfigJsonFromUrl(`${webhookUrl}${sep}_cb=${Date.now()}`);
+                }
+
                 if (data && data.ok && data.config && typeof data.config === "object") {
                     const remote = data.config;
                     appConfig = {
@@ -2471,10 +2483,8 @@
                     setSyncBadge("Sin carta en nube", "warn");
                 }
             } catch (e) {
-                console.warn("Usando configuración local/por defecto:", e);
-                setSyncBadge("Modo local", "warn");
-            } finally {
-                if (timer) clearTimeout(timer);
+                console.warn("Error leyendo configuración desde la nube:", e);
+                setSyncBadge("Error nube", "warn");
             }
         }
 

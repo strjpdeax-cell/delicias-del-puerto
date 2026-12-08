@@ -1335,12 +1335,6 @@
             if (!webhookUrl) return;
             const payload = JSON.stringify(entry);
             try {
-                if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
-                    try {
-                        const blob = new Blob([payload], { type: "text/plain;charset=utf-8" });
-                        navigator.sendBeacon(webhookUrl, blob);
-                    } catch (beaconErr) {}
-                }
                 fetch(webhookUrl, {
                     method: "POST",
                     mode: "no-cors",

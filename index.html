@@ -149,7 +149,10 @@
                     <span class="w-1.5 h-4 rounded-full bg-gold-500 shrink-0"></span>
                     <span id="ui-menu-date" class="text-xs font-extrabold text-navy-900 uppercase tracking-wider truncate">MENÚS DÍA DE HOY</span>
                 </div>
-                <span id="ui-menu-date-note" class="text-[11px] font-semibold text-navy-900 bg-gold-400/20 border border-gold-500/30 px-2.5 py-0.5 rounded-full shrink-0">Stock limitado</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <span id="ui-sync-status" class="text-[10px] font-semibold text-slate-500 bg-white border border-sand-200 px-2 py-0.5 rounded-full">Sincronizando...</span>
+                    <span id="ui-menu-date-note" class="text-[11px] font-semibold text-navy-900 bg-gold-400/20 border border-gold-500/30 px-2.5 py-0.5 rounded-full">Stock limitado</span>
+                </div>
             </div>
 
             <!-- Buscador rápido estilo App de Restaurante -->
@@ -895,6 +898,19 @@
         let adminEditingShift = appConfig.activeShift || "lunch";
         let isAdminAuthenticated = false;
 
+        function setSyncBadge(text, mode = "neutral") {
+            const badge = document.getElementById("ui-sync-status");
+            if (!badge) return;
+            badge.textContent = text;
+            if (mode === "ok") {
+                badge.className = "text-[10px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full";
+            } else if (mode === "warn") {
+                badge.className = "text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full";
+            } else {
+                badge.className = "text-[10px] font-semibold text-slate-600 bg-white border border-sand-200 px-2 py-0.5 rounded-full";
+            }
+        }
+
         function formatCLP(amount) {
             const num = Number(amount) || 0;
             return "$" + num.toLocaleString("es-CL");
@@ -1319,24 +1335,19 @@
             if (!webhookUrl) return;
             const payload = JSON.stringify(entry);
             try {
-                let queuedByBeacon = false;
                 if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
                     try {
                         const blob = new Blob([payload], { type: "text/plain;charset=utf-8" });
-                        queuedByBeacon = navigator.sendBeacon(webhookUrl, blob);
-                    } catch (beaconErr) {
-                        queuedByBeacon = false;
-                    }
+                        navigator.sendBeacon(webhookUrl, blob);
+                    } catch (beaconErr) {}
                 }
-                if (!queuedByBeacon) {
-                    fetch(webhookUrl, {
-                        method: "POST",
-                        mode: "no-cors",
-                        keepalive: true,
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: payload
-                    }).catch(() => {});
-                }
+                fetch(webhookUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    keepalive: true,
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: payload
+                }).catch(() => {});
             } catch (e) {
                 console.warn("No se pudo enviar pedido a la nube:", e);
             }
@@ -2402,24 +2413,19 @@
                 config: sharedSnapshot
             });
             try {
-                let queued = false;
                 if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
                     try {
                         const blob = new Blob([payload], { type: "text/plain;charset=utf-8" });
-                        queued = navigator.sendBeacon(webhookUrl, blob);
-                    } catch (beaconErr) {
-                        queued = false;
-                    }
+                        navigator.sendBeacon(webhookUrl, blob);
+                    } catch (beaconErr) {}
                 }
-                if (!queued) {
-                    fetch(webhookUrl, {
-                        method: "POST",
-                        mode: "no-cors",
-                        keepalive: true,
-                        headers: { "Content-Type": "text/plain;charset=utf-8" },
-                        body: payload
-                    }).catch(() => {});
-                }
+                fetch(webhookUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    keepalive: true,
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: payload
+                }).catch(() => {});
             } catch (e) {
                 console.warn("No se pudo publicar carta en la nube:", e);
             }
@@ -2427,9 +2433,13 @@
 
         async function loadSharedConfigFromCloud() {
             const webhookUrl = (appConfig.sheetsWebhookUrl || "").trim();
-            if (!webhookUrl) return;
+            if (!webhookUrl) {
+                setSyncBadge("Modo local", "warn");
+                return;
+            }
+            setSyncBadge("Sincronizando...", "neutral");
             const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-            const timer = controller ? setTimeout(() => controller.abort(), 3500) : null;
+            const timer = controller ? setTimeout(() => controller.abort(), 5000) : null;
             try {
                 const sep = webhookUrl.includes("?") ? "&" : "?";
                 const res = await fetch(`${webhookUrl}${sep}mode=config&_cb=${Date.now()}`, {
@@ -2437,7 +2447,8 @@
                     cache: "no-store",
                     signal: controller ? controller.signal : undefined
                 });
-                const data = await res.json();
+                const rawText = await res.text();
+                const data = JSON.parse(rawText);
                 if (data && data.ok && data.config && typeof data.config === "object") {
                     const remote = data.config;
                     appConfig = {
@@ -2454,9 +2465,13 @@
                     try {
                         localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
                     } catch (e) {}
+                    setSyncBadge("Nube al día", "ok");
+                } else {
+                    setSyncBadge("Sin carta en nube", "warn");
                 }
             } catch (e) {
                 console.warn("Usando configuración local/por defecto:", e);
+                setSyncBadge("Modo local", "warn");
             } finally {
                 if (timer) clearTimeout(timer);
             }

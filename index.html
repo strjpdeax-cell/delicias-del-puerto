@@ -476,6 +476,10 @@
                                 <i class="fa-solid fa-file-csv text-sm"></i>
                                 <span>Descargar Repositorio CSV</span>
                             </button>
+                            <button type="button" onclick="exportMenuConfigJSON()" class="bg-navy-900 hover:bg-navy-800 text-gold-300 font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition border border-gold-500/30">
+                                <i class="fa-solid fa-code"></i>
+                                <span>Exportar Carta JSON</span>
+                            </button>
                             <label class="bg-sand-100 hover:bg-sand-200 text-navy-900 font-bold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 cursor-pointer transition border border-sand-200">
                                 <i class="fa-solid fa-file-import text-gold-600"></i>
                                 <span>Importar CSV</span>
@@ -1545,7 +1549,7 @@
             return `
             <article class="group bg-white rounded-2xl border border-sand-200/90 shadow-2xs overflow-hidden transition duration-300 hover:shadow-lg hover:shadow-navy-950/5 hover:border-gold-400/60 flex flex-col ${!isAvailable ? 'opacity-70' : ''}">
                 ${showImageBlock ? `
-                    <div class="relative h-28 sm:h-32 w-full bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 overflow-hidden shrink-0 flex items-center justify-center p-2">
+                    <div class="relative h-36 sm:h-40 w-full bg-gradient-to-br from-navy-950 via-navy-900 to-slate-900 overflow-hidden shrink-0 flex items-center justify-center p-2">
                         <img src="${dishImg}" alt="${item.name}" loading="lazy" onerror="this.closest('.relative').style.display='none'" class="max-h-full max-w-full w-auto h-auto rounded-lg object-contain object-center shadow-md ${!isAvailable ? 'grayscale' : ''}">
                         <div class="absolute inset-0 bg-gradient-to-t from-navy-950/75 via-transparent to-transparent pointer-events-none"></div>
 
@@ -1576,7 +1580,7 @@
                     </div>
                 ` : ''}
 
-                <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between">
+                <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between">
                     <div>
                         <div class="flex items-start justify-between gap-2.5">
                             <div class="min-w-0">
@@ -1629,7 +1633,7 @@
                         ` : ''}
                     </div>
 
-                    <div class="mt-3.5">
+                    <div class="mt-4">
                         ${isAvailable ? (
                             activeOptionQty > 0 ? `
                                 <div class="flex items-center justify-between bg-sand-100 border border-gold-500/40 rounded-xl p-1">
@@ -2172,16 +2176,11 @@
                                     </button>
                                 </div>
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <label class="inline-flex items-center gap-1.5 bg-sand-100 hover:bg-sand-200 text-navy-900 font-bold text-xs px-3 py-1.5 rounded-xl cursor-pointer transition">
-                                        <i class="fa-solid fa-camera text-gold-600"></i>
-                                        <span>Subir Foto (Auto 16:9)</span>
-                                        <input type="file" accept="image/*" onchange="handleDishPhotoUpload(event, ${idx})" class="hidden">
-                                    </label>
-                                    <span class="text-[10px] text-slate-400">
-                                        ${isEveAdmin ? 'Carpeta: imagen/tarde/' : 'Carpeta: imagen/dia/'}
+                                    <span class="text-[10px] text-slate-500">
+                                        Para que <strong>todos</strong> lo vean en Vercel, usa ruta del repo (<code>imagen/dia/...</code> o <code>imagen/tarde/...</code>) o URL HTTPS pública.
                                     </span>
                                 </div>
-                                <input type="text" value="${item.image && !item.image.startsWith('data:') ? item.image : ''}" placeholder="${isEveAdmin ? 'Ej: imagen/tarde/burgers.jpg o URL' : 'Ej: imagen/dia/menu1.jpg o URL'}" onchange="adminUpdateImageUrl(${idx}, this.value)" class="w-full bg-sand-50 border border-slate-200 rounded-lg px-2.5 py-1 text-[11px]">
+                                <input type="text" value="${item.image && !item.image.startsWith('data:') ? item.image : ''}" placeholder="${isEveAdmin ? 'Ej: imagen/tarde/burgers.jpg o https://...' : 'Ej: imagen/dia/menu1.jpg o https://...'}" onchange="adminUpdateImageUrl(${idx}, this.value)" class="w-full bg-sand-50 border border-slate-200 rounded-lg px-2.5 py-1 text-[11px]">
                             </div>
                         </div>
                     ` : `
@@ -2193,34 +2192,57 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Etiqueta</label>
-                            <input type="text" value="${item.code || ''}" oninput="adminUpdateField(${idx}, 'code', this.value)" class="w-full bg-sand-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+                            <input type="text" value="${item.code || ''}" onchange="adminUpdateField(${idx}, 'code', this.value)" class="w-full bg-sand-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Categoría</label>
-                            <input type="text" value="${item.category || ''}" oninput="adminUpdateField(${idx}, 'category', this.value)" class="w-full bg-sand-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+                            <input type="text" value="${item.category || ''}" onchange="adminUpdateField(${idx}, 'category', this.value)" class="w-full bg-sand-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Precio ($)</label>
-                            <input type="number" value="${item.price}" oninput="adminUpdateField(${idx}, 'price', Number(this.value))" class="w-full bg-sand-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-extrabold">
+                            <input type="number" value="${item.price}" onchange="adminUpdateField(${idx}, 'price', Number(this.value))" class="w-full bg-sand-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
                         </div>
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Nombre</label>
-                        <input type="text" value="${item.name || ''}" oninput="adminUpdateField(${idx}, 'name', this.value)" class="w-full bg-sand-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
+                        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Nombre del Plato</label>
+                        <input type="text" value="${item.name}" onchange="adminUpdateField(${idx}, 'name', this.value)" class="w-full bg-sand-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold">
                     </div>
 
                     <div>
                         <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Descripción</label>
-                        <textarea rows="2" oninput="adminUpdateField(${idx}, 'description', this.value)" class="w-full bg-sand-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">${item.description || ''}</textarea>
+                        <textarea rows="2" onchange="adminUpdateField(${idx}, 'description', this.value)" class="w-full bg-sand-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">${item.description || ''}</textarea>
                     </div>
 
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Opciones separadas por coma</label>
-                        <input type="text" value="${optionsStr}" oninput="adminUpdateOptions(${idx}, this.value)" class="w-full bg-sand-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+                        <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Opciones / Acompañamientos (separadas por coma)</label>
+                        <input type="text" value="${optionsStr}" placeholder="Ej: Con Arroz, Con Papas Mayo" onchange="adminUpdateOptions(${idx}, this.value)" class="w-full bg-sand-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
                     </div>
-                </div>`;
-            }).join("");
+                </div>
+            `}).join("");
+        }
+
+        function exportMenuConfigJSON() {
+            const snapshot = {
+                activeShift: appConfig.activeShift,
+                eveningUseCategoryPhotos: appConfig.eveningUseCategoryPhotos,
+                eveningCategoryPhotos: appConfig.eveningCategoryPhotos,
+                business: appConfig.business,
+                eveningBusiness: appConfig.eveningBusiness,
+                menus: appConfig.menus,
+                eveningMenus: appConfig.eveningMenus
+            };
+            const jsonStr = JSON.stringify(snapshot, null, 2);
+            const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "carta_delicias_del_puerto.json";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("Carta JSON exportada para fijar en el código");
         }
 
         function adminUpdateField(index, field, value) {
@@ -2365,8 +2387,10 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
             } catch (e) {
-                showToast("Aviso: Fotos muy pesadas para memoria local");
+                console.warn("No se pudo guardar localmente:", e);
             }
+
+            publishConfigToCloudSheet();
 
             cart = [];
             selectedOptions = {};
@@ -2374,7 +2398,72 @@
             renderMenu();
             updateUI();
             closeAdminModal();
-            showToast("Cambios guardados");
+            showToast("Cambios guardados y publicados para todos los clientes");
+        }
+
+        function publishConfigToCloudSheet() {
+            const webhookUrl = (appConfig.sheetsWebhookUrl || "").trim();
+            if (!webhookUrl) return;
+            const sharedSnapshot = {
+                activeShift: appConfig.activeShift,
+                eveningUseCategoryPhotos: appConfig.eveningUseCategoryPhotos,
+                eveningCategoryPhotos: appConfig.eveningCategoryPhotos,
+                business: appConfig.business,
+                eveningBusiness: appConfig.eveningBusiness,
+                deliveryZones: appConfig.deliveryZones,
+                menus: appConfig.menus,
+                eveningMenus: appConfig.eveningMenus
+            };
+            const payload = JSON.stringify({
+                action: "save_config",
+                config: sharedSnapshot
+            });
+            try {
+                fetch(webhookUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    keepalive: true,
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: payload
+                }).catch(() => {});
+            } catch (e) {
+                console.warn("No se pudo publicar carta en la nube:", e);
+            }
+        }
+
+        async function loadSharedConfigFromCloud() {
+            const webhookUrl = (appConfig.sheetsWebhookUrl || "").trim();
+            if (!webhookUrl) return;
+            try {
+                const sep = webhookUrl.includes("?") ? "&" : "?";
+                const res = await fetch(`${webhookUrl}${sep}mode=config&t=${Date.now()}`, {
+                    method: "GET",
+                    cache: "no-store"
+                });
+                const data = await res.json();
+                if (data && data.ok && data.config && typeof data.config === "object") {
+                    const remote = data.config;
+                    appConfig = {
+                        ...appConfig,
+                        activeShift: remote.activeShift || appConfig.activeShift,
+                        eveningUseCategoryPhotos: remote.eveningUseCategoryPhotos !== undefined ? remote.eveningUseCategoryPhotos : appConfig.eveningUseCategoryPhotos,
+                        eveningCategoryPhotos: { ...appConfig.eveningCategoryPhotos, ...(remote.eveningCategoryPhotos || {}) },
+                        business: { ...appConfig.business, ...(remote.business || {}) },
+                        eveningBusiness: { ...appConfig.eveningBusiness, ...(remote.eveningBusiness || {}) },
+                        deliveryZones: Array.isArray(remote.deliveryZones) ? remote.deliveryZones : appConfig.deliveryZones,
+                        menus: Array.isArray(remote.menus) ? remote.menus : appConfig.menus,
+                        eveningMenus: Array.isArray(remote.eveningMenus) ? remote.eveningMenus : appConfig.eveningMenus
+                    };
+                    try {
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+                    } catch (e) {}
+                    applyGeneralConfig();
+                    renderMenu();
+                    updateUI();
+                }
+            } catch (e) {
+                console.warn("Usando configuración local/por defecto:", e);
+            }
         }
 
         function resetDefaultMenu() {
@@ -2390,6 +2479,7 @@
             applyGeneralConfig();
             renderMenu();
             updateUI();
+            loadSharedConfigFromCloud();
         }
 
         if (document.readyState === "loading") {

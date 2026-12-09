@@ -694,7 +694,7 @@
         const DEFAULT_APP_CONFIG = {
             activeShift: "lunch",
             eveningEnabled: false,
-            adminPinHash: "cfa7efe4f1b79b62a50d53a54c7c92a4c3e26be6c15f9b5e67d3be37f7f29e0b",
+            adminPinHash: "c70ece5fd4fb399f6b89453cf970a4363fc4c816d37fc980dc1aec72ef12c7b6",
             sheetsWebhookUrl: "https://script.google.com/macros/s/AKfycbzsvC_EnKafGe2GITPJ_oZgTqh6HDzv-SXrTxwt6pkIcxhKVWQBmHniif4tI8XujPVyHA/exec",
             business: {
                 name: "DELICIAS DEL PUERTO",
@@ -937,9 +937,7 @@
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     const eveningEnabled = parsed.eveningEnabled !== undefined ? Boolean(parsed.eveningEnabled) : DEFAULT_APP_CONFIG.eveningEnabled;
-                    const zones = Array.isArray(parsed.deliveryZones) && parsed.deliveryZones.length > 0
-                        ? parsed.deliveryZones
-                        : DEFAULT_APP_CONFIG.deliveryZones;
+                    const zones = DEFAULT_ZONES.map(z => ({ ...z }));
                     return {
                         activeShift: eveningEnabled ? (parsed.activeShift || DEFAULT_APP_CONFIG.activeShift) : "lunch",
                         eveningEnabled,
@@ -2268,7 +2266,7 @@
                 eveningUseCategoryPhotos: appConfig.eveningUseCategoryPhotos,
                 eveningCategoryPhotos: appConfig.eveningCategoryPhotos,
                 business: appConfig.business,
-                deliveryZones: appConfig.deliveryZones,
+                deliveryZones: DEFAULT_ZONES.map(z => ({ ...z })),
                 menus: appConfig.menus,
                 eveningMenus: appConfig.eveningMenus
             };
@@ -2379,9 +2377,7 @@
                 if (data && data.ok && data.config && typeof data.config === "object") {
                     const remote = data.config;
                     const remoteEveningEnabled = remote.eveningEnabled !== undefined ? Boolean(remote.eveningEnabled) : false;
-                    const remoteZones = Array.isArray(remote.deliveryZones) && remote.deliveryZones.length > 0
-                        ? remote.deliveryZones
-                        : appConfig.deliveryZones;
+                    const remoteZones = DEFAULT_ZONES.map(z => ({ ...z }));
                     appConfig = {
                         ...appConfig,
                         eveningEnabled: remoteEveningEnabled,

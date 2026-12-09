@@ -696,6 +696,14 @@
             eveningEnabled: false,
             adminPinHash: "c70ece5fd4fb399f6b89453cf970a4363fc4c816d37fc980dc1aec72ef12c7b6",
             sheetsWebhookUrl: "https://script.google.com/macros/s/AKfycbzsvC_EnKafGe2GITPJ_oZgTqh6HDzv-SXrTxwt6pkIcxhKVWQBmHniif4tI8XujPVyHA/exec",
+            transferDetails: {
+                bank: "Scotiabank",
+                accountType: "Cuenta Corriente",
+                accountNumber: "990698430",
+                rut: "77.026.688-2",
+                holder: "Delicias Del Puerto SpA",
+                email: "admin@deliciasdelpuerto.net"
+            },
             business: {
                 name: "DELICIAS DEL PUERTO",
                 sloganTop: "Salud • Fe • Propósito 888",
@@ -943,6 +951,7 @@
                         eveningEnabled,
                         adminPinHash: parsed.adminPinHash || DEFAULT_APP_CONFIG.adminPinHash,
                         sheetsWebhookUrl: parsed.sheetsWebhookUrl !== undefined ? parsed.sheetsWebhookUrl : DEFAULT_APP_CONFIG.sheetsWebhookUrl,
+                        transferDetails: { ...DEFAULT_APP_CONFIG.transferDetails, ...(parsed.transferDetails || {}) },
                         business: { ...DEFAULT_APP_CONFIG.business, ...(parsed.business || {}) },
                         eveningUseCategoryPhotos: parsed.eveningUseCategoryPhotos !== undefined ? parsed.eveningUseCategoryPhotos : DEFAULT_APP_CONFIG.eveningUseCategoryPhotos,
                         eveningCategoryPhotos: { ...EVENING_CATEGORY_PHOTOS, ...(parsed.eveningCategoryPhotos || {}) },
@@ -1546,6 +1555,17 @@
                 msg += `*Dirección:* ${address}\n`;
             }
             msg += `*Pago:* ${payment}\n`;
+            if (payment === "Transferencia") {
+                const td = { ...DEFAULT_APP_CONFIG.transferDetails, ...(appConfig.transferDetails || {}) };
+                msg += `--------------------------------\n`;
+                msg += `*DATOS PARA TRANSFERENCIA:*\n`;
+                msg += `• Banco: ${td.bank}\n`;
+                msg += `• Tipo de Cuenta: ${td.accountType}\n`;
+                msg += `• Nro. Cuenta: ${td.accountNumber}\n`;
+                msg += `• RUT: ${td.rut}\n`;
+                msg += `• Nombre: ${td.holder}\n`;
+                msg += `• Email: ${td.email}\n`;
+            }
             if (notes) msg += `*Nota:* ${notes}\n`;
             msg += `_Horario ${pickup ? "retiro" : "entrega"}: ${getActiveDeliveryHours()}_`;
 

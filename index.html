@@ -134,12 +134,12 @@
                     </div>
                 </div>
 
-                <div class="sm:col-span-5 grid grid-cols-2 gap-1 bg-navy-950/85 backdrop-blur-xs p-1 rounded-xl border border-white/10" role="tablist" aria-label="Seleccionar turno">
-                    <button id="shift-tab-lunch" type="button" onclick="switchShift('lunch', true)" class="py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-gold-500 text-navy-950 shadow-xs">
+                <div class="sm:col-span-5 grid grid-cols-1 gap-1 bg-navy-950/85 backdrop-blur-xs p-1 rounded-xl border border-white/10" role="tablist" aria-label="Seleccionar turno">
+                    <button id="shift-tab-lunch" type="button" onclick="switchShift('lunch')" class="py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 bg-gold-500 text-navy-950 shadow-xs">
                         <i class="fa-solid fa-sun text-[11px]"></i>
                         <span>Almuerzo</span>
                     </button>
-                    <button id="shift-tab-evening" type="button" onclick="switchShift('evening', true)" class="py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white">
+                    <button id="shift-tab-evening" type="button" onclick="switchShift('evening')" class="hidden py-2 px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white">
                         <i class="fa-solid fa-moon text-[11px]"></i>
                         <span>Carta Tarde</span>
                     </button>
@@ -159,7 +159,7 @@
                     <span id="ui-menu-date" class="text-xs font-extrabold text-navy-900 uppercase tracking-wider truncate">MENÚS DÍA DE HOY</span>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                    <button type="button" id="ui-sync-status" onclick="retryCloudLoad()" title="Haz clic para actualizar desde Google Sheets" class="text-[10px] font-semibold text-slate-500 bg-white border border-sand-200 px-2 py-0.5 rounded-full hover:border-gold-500 transition">Cargando carta...</button>
+                    <span id="ui-sync-status" class="text-[10px] font-semibold text-slate-500 bg-white border border-sand-200 px-2 py-0.5 rounded-full">Modo local</span>
                     <span id="ui-menu-date-note" class="text-[11px] font-semibold text-navy-900 bg-gold-400/20 border border-gold-500/30 px-2.5 py-0.5 rounded-full">Stock limitado</span>
                 </div>
             </div>
@@ -421,7 +421,7 @@
                         </div>
                         <div>
                             <h3 class="text-sm font-bold">Acceso Administrador</h3>
-                            <p class="text-[11px] text-slate-400">Operación rápida, métricas y pedidos</p>
+                            <p class="text-[11px] text-slate-400">Gestión de carta y repositorio CSV</p>
                         </div>
                     </div>
                     <button type="button" onclick="closeAdminAuthModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
@@ -620,7 +620,7 @@
                         <i class="fa-solid fa-utensils text-gold-400"></i>
                         <div>
                             <h3 class="text-base font-bold leading-tight">Administración del Restaurante</h3>
-                            <p class="text-[11px] text-slate-400">La pestaña Carta del Excel manda • Aquí operas métricas y pedidos</p>
+                            <p class="text-[11px] text-slate-400">Edición de carta, agotados, métricas y repositorio CSV</p>
                         </div>
                     </div>
                     <button type="button" onclick="closeAdminModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
@@ -771,16 +771,72 @@
                         </div>
                     </div>
 
-                    <!-- 2. VISTA DE CARTA SINCRONIZADA DESDE EXCEL -->
+                    <!-- 2. PLATOS DEL TURNO -->
                     <div class="space-y-3">
-                        <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-950 space-y-1">
-                            <p class="font-extrabold flex items-center gap-1.5">
-                                <i class="fa-solid fa-table text-gold-600"></i>
-                                La pestaña "Carta" de Google Sheets manda
-                            </p>
-                            <p class="text-[11px] text-amber-900">Para agregar, editar o quitar platos y precios, hazlo directamente en tu planilla <strong>Pedidos Delicias del Puerto</strong>. Aquí puedes revisar los platos cargados desde la nube.</p>
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="text-xs font-extrabold uppercase tracking-wider text-navy-900">2. Biblioteca de Platos del Turno</h4>
+                                <p class="text-[11px] text-slate-500">Activa platos, marca <strong>Agotado</strong> cuando se termine el stock o define si usa acompañamientos del día.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="adminToggleAllActive(true)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[11px] px-2.5 py-1.5 rounded-xl transition">
+                                    Activar todos
+                                </button>
+                                <button type="button" onclick="adminAddMenuItem()" class="bg-gold-500 hover:bg-gold-400 text-navy-950 font-extrabold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 shadow-sm transition">
+                                    <i class="fa-solid fa-plus-circle"></i> + Nuevo Plato
+                                </button>
+                            </div>
                         </div>
-                        <div id="admin-items-container" class="space-y-3"></div>
+
+                        <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-3 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-navy-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-tags text-gold-600"></i> Ajuste rápido de precios
+                                </span>
+                                <span class="text-[10px] text-slate-500">Redondeo automático a $50</span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                                <select id="bulk-price-scope" class="bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+                                    <option value="__ALL__">Todo el turno</option>
+                                </select>
+                                <select id="bulk-price-type" class="bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700">
+                                    <option value="amount">Monto fijo ($)</option>
+                                    <option value="percent">Porcentaje (%)</option>
+                                </select>
+                                <input type="number" id="bulk-price-value" placeholder="Ej: 500 o -500 o 10" class="bg-white border border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800">
+                                <button type="button" onclick="applyBulkPriceAdjustment()" class="bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs px-3 py-1.5 rounded-xl transition">
+                                    Aplicar Precios
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-white border border-sand-200 rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-navy-900 flex items-center gap-1.5">
+                                <i class="fa-solid fa-arrow-down-wide-short text-gold-600"></i> Orden de platos
+                            </span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" onclick="sortAdminMenuByPrice('desc')" class="bg-sand-100 hover:bg-navy-900 hover:text-white text-navy-900 font-bold text-[11px] px-2.5 py-1.5 rounded-xl transition border border-sand-200">
+                                    Mayor a menor ($)
+                                </button>
+                                <button type="button" onclick="sortAdminMenuByPrice('asc')" class="bg-sand-100 hover:bg-navy-900 hover:text-white text-navy-900 font-bold text-[11px] px-2.5 py-1.5 rounded-xl transition border border-sand-200">
+                                    Menor a mayor ($)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="admin-items-container" class="space-y-4"></div>
+
+                        <button type="button" onclick="adminAddMenuItem()" class="w-full py-2.5 px-4 rounded-2xl border-2 border-dashed border-gold-500/60 bg-amber-50/50 hover:bg-amber-50 text-navy-900 font-bold text-xs flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-plus text-gold-600"></i>
+                            <span>Agregar otro plato a este turno</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-sand-200/70 p-3.5 rounded-2xl flex items-center justify-between gap-2 text-xs">
+                        <span class="text-slate-600">¿Volver a la carta original de Almuerzo y Tarde?</span>
+                        <button type="button" onclick="resetDefaultMenu()" class="text-rose-600 font-bold hover:underline">
+                            Restaurar originales
+                        </button>
                     </div>
                 </div>
 
@@ -789,7 +845,7 @@
                         Cancelar
                     </button>
                     <button type="button" onclick="saveAdminChanges()" class="flex-2 bg-navy-900 hover:bg-navy-800 text-white font-bold py-3 px-6 rounded-xl text-sm shadow-md">
-                        Guardar Ajustes
+                        Guardar Cambios
                     </button>
                 </div>
             </div>
@@ -929,7 +985,7 @@
 
         const DEFAULT_APP_CONFIG = {
             activeShift: "lunch",
-            eveningEnabled: true,
+            eveningEnabled: false,
             adminPinHash: "c70ece5fd4fb399f6b89453cf970a4363fc4c816d37fc980dc1aec72ef12c7b6",
             sheetsWebhookUrl: "https://script.google.com/macros/s/AKfycbxHxXw8ziBY_X3HTIg1m_ImRgdfRngAxJxDI7_j8lcqSpnYaiDyJxIyM1DF0I3-9vJKBg/exec",
             sideDishes: DEFAULT_SIDE_DISHES.map(s => ({ ...s })),
@@ -985,11 +1041,84 @@
             eveningUseCategoryPhotos: true,
             eveningCategoryPhotos: { ...EVENING_CATEGORY_PHOTOS },
             deliveryZones: DEFAULT_ZONES.map(z => ({ ...z })),
-            menus: [],
-            eveningMenus: []
+            menus: [
+                { id: "menu-1", code: "1", category: "Fondos", name: "Pollo arvejado con arroz", description: "Jugo de cocción tradicional con arvejitas tiernas y arroz graneado.", price: 5300, active: true, soldOut: false, usesSideDishes: false, image: "imagen/dia/menu1.jpg", optionsLabel: "", options: [] },
+                { id: "menu-2", code: "2", category: "Fondos", name: "Lasaña bolognesa con crema", description: "Capas de pasta artesanal con salsa bolognesa casera, crema y gratinado.", price: 5300, active: true, soldOut: false, usesSideDishes: false, image: "imagen/dia/menu2.jpg", optionsLabel: "", options: [] },
+                { id: "menu-3", code: "3", category: "Fondos", name: "Porotos con riendas", description: "Receta clásica chilena con tallarines, zapallo camote y sofrito.", price: 5300, active: true, soldOut: false, usesSideDishes: false, image: "imagen/dia/menu3.jpg", optionsLabel: "", options: [] },
+                { id: "menu-4", code: "4", category: "Fondos", name: "Merluza frita con agregado", description: "Filete de merluza crocante recién frita. Incluye 1 acompañamiento; adicionales +$1.000.", price: 6800, active: false, soldOut: false, usesSideDishes: true, image: "imagen/dia/menu4.jpg", optionsLabel: "", options: [] },
+                { id: "menu-5", code: "5", category: "Sugerencias", name: "Papas fritas con chuletas de cerdo", description: "Porción abundante de papas fritas caseras con chuletas jugosas a la plancha.", price: 6500, active: true, soldOut: false, usesSideDishes: false, image: "imagen/dia/menu5.jpg", optionsLabel: "", options: [] },
+                { id: "menu-6", code: "6", category: "Fondos", name: "Filete de reineta a la plancha", description: "Reineta fresca sellada a la plancha con toque de limón y hierbas. Incluye 1 acompañamiento.", price: 7500, active: false, soldOut: false, usesSideDishes: true, image: "imagen/dia/menu6.jpg", optionsLabel: "", options: [] },
+                { id: "menu-7", code: "7", category: "Fondos", name: "Cazuela de vacuno casera", description: "Caldo sustancioso con osobuco o tapapecho, zapallo, choclo, papa y arroz.", price: 5800, active: false, soldOut: false, usesSideDishes: false, image: "imagen/dia/menu7.jpg", optionsLabel: "", options: [] },
+                { id: "menu-8", code: "8", category: "Fondos", name: "Pastel de choclo tradicional", description: "Pino de carne sazonado, pollo, huevo duro, aceitunas y pastelera dorada al horno.", price: 6500, active: false, soldOut: false, usesSideDishes: false, image: "imagen/dia/menu8.jpg", optionsLabel: "", options: [] },
+                { id: "menu-9", code: "9", category: "Fondos", name: "Carne mechada al jugo", description: "Corte blando cocinado a fuego lento en su jugo. Incluye 1 acompañamiento.", price: 6800, active: false, soldOut: false, usesSideDishes: true, image: "imagen/dia/menu9.jpg", optionsLabel: "", options: [] },
+                { id: "menu-10", code: "10", category: "Sugerencias", name: "Ensalada César con pollo grillado", description: "Lechuga fresca, pechuga de pollo a la plancha, crutones, parmesano y aderezo César.", price: 5500, active: false, soldOut: false, usesSideDishes: false, image: "imagen/dia/menu10.jpg", optionsLabel: "", options: [] }
+            ],
+            eveningMenus: [
+                { id: "tarde-b1", code: "", category: "Burguers Especialidad", name: "Cheese Burger", description: "Pan brioche, doble queso cheddar fundido, carne artesanal y salsa de la casa.", price: 8200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-b2", code: "", category: "Burguers Especialidad", name: "Italiana", description: "Pan brioche, palta fresca molida, tomate en rodajas y mayonesa casera.", price: 8900, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-b3", code: "", category: "Burguers Especialidad", name: "Chacarera", description: "Pan brioche, tomate, porotos verdes, ají verde y mayonesa.", price: 8500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-b4", code: "", category: "Burguers Especialidad", name: "A lo Pobre", description: "Pan brioche, huevo frito, cebolla caramelizada y papas hilo crujientes.", price: 8600, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-b5", code: "", category: "Burguers Especialidad", name: "La Americana", description: "Pan brioche, cheddar, tocino crocante, cebolla morada y salsa BBQ.", price: 9600, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-b6", code: "", category: "Burguers Especialidad", name: "Del Puerto", description: "Especialidad de la casa: doble carne, cheddar, tocino, aros de cebolla y salsa secreta.", price: 11200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-m1", code: "", category: "Mechadas", name: "Italiano", description: "Carne mechada jugosa, palta, tomate y mayonesa.", price: 8500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-m2", code: "", category: "Mechadas", name: "Chacarero", description: "Carne mechada, tomate, porotos verdes, ají verde y mayonesa.", price: 8500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-m3", code: "", category: "Mechadas", name: "A lo Pobre", description: "Carne mechada, huevo frito, cebolla caramelizada y papas.", price: 8700, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-m4", code: "", category: "Mechadas", name: "Luco", description: "Carne mechada bañada en abundante queso mantecoso fundido.", price: 8600, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-m5", code: "", category: "Mechadas", name: "Chemilico", description: "Carne mechada, cebolla frita y huevo frito.", price: 8500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-m6", code: "", category: "Mechadas", name: "Brasileño", description: "Carne mechada, palta y queso fundido.", price: 8500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-m7", code: "", category: "Mechadas", name: "Napolitano", description: "Carne mechada, queso fundido, tomate, jamón y orégano.", price: 8900, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-c1", code: "", category: "Churrascos", name: "Italiano", description: "Láminas de churrasco a la plancha, palta, tomate y mayonesa.", price: 8100, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-c2", code: "", category: "Churrascos", name: "Chacarero", description: "Churrasco, tomate, porotos verdes, ají verde y mayonesa.", price: 8100, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-c3", code: "", category: "Churrascos", name: "A lo Pobre", description: "Churrasco, huevo frito, cebolla caramelizada y papas.", price: 8500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-c4", code: "", category: "Churrascos", name: "Luco", description: "Churrasco a la plancha con abundante queso fundido.", price: 8300, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-c5", code: "", category: "Churrascos", name: "Chemilico", description: "Churrasco, cebolla frita y huevo frito.", price: 8200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-c6", code: "", category: "Churrascos", name: "Brasileño", description: "Churrasco, palta y queso fundido.", price: 8200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-c7", code: "", category: "Churrascos", name: "Napolitano", description: "Churrasco, queso fundido, tomate, jamón y orégano.", price: 8500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-l1", code: "", category: "Lomitos", name: "Italiano", description: "Lomito de cerdo jugoso, palta, tomate y mayonesa.", price: 8200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-l2", code: "", category: "Lomitos", name: "Chacarero", description: "Lomito de cerdo, tomate, porotos verdes, ají verde y mayonesa.", price: 8200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-l3", code: "", category: "Lomitos", name: "A lo Pobre", description: "Lomito de cerdo, huevo frito, cebolla caramelizada y papas.", price: 8500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-l4", code: "", category: "Lomitos", name: "Luco", description: "Lomito de cerdo con queso fundido.", price: 8300, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-l5", code: "", category: "Lomitos", name: "Chemilico", description: "Lomito de cerdo, cebolla frita y huevo frito.", price: 8200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-l6", code: "", category: "Lomitos", name: "Brasileño", description: "Lomito de cerdo, palta y queso fundido.", price: 8200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-l7", code: "", category: "Lomitos", name: "Napolitano", description: "Lomito de cerdo, queso fundido, tomate, jamón y orégano.", price: 8500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-v1", code: "", category: "Vienesas / Hotdog's", name: "Italiano", description: "Vienesa premium, palta, tomate y mayonesa.", price: 4200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-v2", code: "", category: "Vienesas / Hotdog's", name: "Completo", description: "Vienesa premium, chucrut, americana, tomate y mayonesa.", price: 4200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-v3", code: "", category: "Vienesas / Hotdog's", name: "Dinámico", description: "Vienesa premium, palta, tomate, chucrut, americana y mayonesa.", price: 4800, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-v4", code: "", category: "Vienesas / Hotdog's", name: "A lo Pobre", description: "Vienesa premium, cebolla caramelizada, huevo y papas.", price: 4900, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-v5", code: "", category: "Vienesas / Hotdog's", name: "Luco", description: "Vienesa premium con queso fundido.", price: 4500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-a1", code: "", category: "Aves", name: "Italiano", description: "Pechuga de pollo a la plancha, palta, tomate y mayonesa.", price: 7900, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-a2", code: "", category: "Aves", name: "Chacarero", description: "Pechuga de pollo, tomate, porotos verdes, ají verde y mayonesa.", price: 7900, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-a3", code: "", category: "Aves", name: "A lo Pobre", description: "Pechuga de pollo, huevo frito, cebolla caramelizada y papas.", price: 8100, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-a4", code: "", category: "Aves", name: "Luco", description: "Pechuga de pollo con queso fundido.", price: 8100, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-a5", code: "", category: "Aves", name: "Chemilico", description: "Pechuga de pollo, cebolla frita y huevo frito.", price: 7900, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-a6", code: "", category: "Aves", name: "Brasileño", description: "Pechuga de pollo, palta y queso fundido.", price: 7900, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-a7", code: "", category: "Aves", name: "Napolitano", description: "Pechuga de pollo, queso fundido, tomate, jamón y orégano.", price: 8100, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-f1", code: "", category: "Frituras & Compartir", name: "Papas Fritas Pequeñas", description: "Porción individual de papas fritas doradas y crujientes.", price: 4000, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-f2", code: "", category: "Frituras & Compartir", name: "Papas Fritas Grandes", description: "Porción grande ideal para acompañar o compartir.", price: 6000, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-f3", code: "", category: "Frituras & Compartir", name: "Salchipapas", description: "Papas fritas crujientes con vienesas salteadas en rodajas.", price: 5500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-f4", code: "", category: "Frituras & Compartir", name: "Chorrillana para 2", description: "Cama de papas fritas, carne picada, cebolla caramelizada y huevos fritos.", price: 11200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-f5", code: "", category: "Frituras & Compartir", name: "Chorrillana para 4", description: "Fuente familiar de papas fritas, carne, cebolla caramelizada y huevos fritos.", price: 16200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-f6", code: "", category: "Frituras & Compartir", name: "Empanadas de Queso (10 unid.)", description: "Empanaditas fritas rellenas de queso fundido.", price: 5000, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-f7", code: "", category: "Frituras & Compartir", name: "Empanadas Mechada Queso (8 unid.)", description: "Empanaditas fritas rellenas de carne mechada y queso.", price: 8200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-f8", code: "", category: "Frituras & Compartir", name: "Aros de Cebolla (10 unid.)", description: "Aros de cebolla apanados y dorados.", price: 5000, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-p1", code: "", category: "Promos & Combos", name: "Promo 1 (Dos Churrascos)", description: "Dos churrascos (Italiano o Luco) + 2 bebidas + porción de papas.", price: 16500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-p2", code: "", category: "Promos & Combos", name: "Promo 2 (Dos Barros Luco)", description: "Dos sándwiches Barros Luco + 2 bebidas + porción de papas.", price: 16500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-p3", code: "", category: "Promos & Combos", name: "Promo 3 (Dos Completos o Italianos)", description: "Dos completos o italianos + 2 bebidas + porción de papas.", price: 11500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-p4", code: "", category: "Promos & Combos", name: "Promo 4 (Dos Burgers Italianas)", description: "Dos burgers italianas + 2 bebidas + porción de papas.", price: 18500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-p5", code: "", category: "Promos & Combos", name: "Promo 5 (Dos Lomitos Italianos)", description: "Dos lomitos italianos + 2 bebidas + porción de papas.", price: 16800, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-p6", code: "", category: "Promos & Combos", name: "Promo 6 (Dos Mechadas Luco o Italiano)", description: "Dos mechadas (Luco o Italiano) + 2 bebidas + porción de papas.", price: 18500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-p7", code: "", category: "Promos & Combos", name: "Combo Individual 1 (1 Churrasco)", description: "1 churrasco (Italiano o Luco) + 1 bebida + papas individuales.", price: 9600, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-p8", code: "", category: "Promos & Combos", name: "Combo Individual 2 (1 Mechada)", description: "1 mechada (Italiano o Luco) + 1 bebida + papas individuales.", price: 10500, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-p9", code: "", category: "Promos & Combos", name: "Combo Individual 3 (1 Burger Italiana)", description: "1 burger italiana + 1 bebida + papas individuales.", price: 10900, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-p10", code: "", category: "Promos & Combos", name: "Combo Individual 4 (2 Completos o Italianos)", description: "2 completos o italianos + 1 bebida + papas individuales.", price: 9600, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-p11", code: "", category: "Promos & Combos", name: "Combo Individual 5 (1 Lomito Italiano)", description: "1 lomito italiano + 1 bebida + papas individuales.", price: 9800, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-beb1", code: "", category: "Bebidas", name: "Bebida Lata 350 cc", description: "Variedad de sabores fríos.", price: 2000, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-beb2", code: "", category: "Bebidas", name: "Bebida 1,5 Litros", description: "Formato familiar helada.", price: 3200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] },
+                { id: "tarde-beb3", code: "", category: "Bebidas", name: "Jugos en Caja", description: "Néctar individual.", price: 1200, active: true, soldOut: false, usesSideDishes: false, image: "", optionsLabel: "", options: [] }
+            ]
         };
 
-        const STORAGE_KEY = "delicias_puerto_config_v10";
+        const STORAGE_KEY = "delicias_puerto_config_v9";
         const ORDERS_REPO_KEY = "delicias_puerto_orders_repo_v1";
         const VISITS_KEY = "delicias_puerto_visits_count_v1";
         const VISIT_SESSION_KEY = "delicias_puerto_visit_logged_session";
@@ -1003,8 +1132,6 @@
         let adminDraftMenus = [];
         let adminEditingShift = "lunch";
         let adminAuthenticated = false;
-        let userManuallySelectedShift = false;
-        let cloudLoadFinished = false;
 
         function setTextIfExists(id, text) {
             const el = document.getElementById(id);
@@ -1014,45 +1141,6 @@
         function setAttrIfExists(id, attr, val) {
             const el = document.getElementById(id);
             if (el) el.setAttribute(attr, val);
-        }
-
-        function detectShiftByChileTime() {
-            try {
-                const now = new Date();
-                const parts = new Intl.DateTimeFormat("en-US", {
-                    timeZone: "America/Santiago",
-                    weekday: "short",
-                    hour: "numeric",
-                    hour12: false
-                }).formatToParts(now);
-
-                const weekdayStr = (parts.find(p => p.type === "weekday") || {}).value || "";
-                const hourStr = (parts.find(p => p.type === "hour") || {}).value || "12";
-                const hour = parseInt(hourStr, 10);
-
-                const isEveningDay = ["Tue", "Wed", "Thu", "Fri", "Sat"].includes(weekdayStr);
-                if (isEveningDay && hour >= 16) {
-                    return "evening";
-                }
-            } catch (e) {
-                const localHour = new Date().getHours();
-                const localDay = new Date().getDay();
-                if (localDay >= 2 && localDay <= 6 && localHour >= 16) {
-                    return "evening";
-                }
-            }
-            return "lunch";
-        }
-
-        function resolveInitialShiftForVisitor(cfg) {
-            const hasEveningItems = Array.isArray(cfg.eveningMenus) && cfg.eveningMenus.some(m => m && m.active !== false);
-            const hasLunchItems = Array.isArray(cfg.menus) && cfg.menus.some(m => m && m.active !== false);
-            const preferred = detectShiftByChileTime();
-
-            if (preferred === "evening" && (cfg.eveningEnabled === true || hasEveningItems)) {
-                if (hasEveningItems || !hasLunchItems) return "evening";
-            }
-            return "lunch";
         }
 
         async function sha256Hex(text) {
@@ -1084,16 +1172,16 @@
         function loadConfig() {
             const fallback = JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
             try {
-                const saved = localStorage.getItem(STORAGE_KEY);
+                const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("delicias_puerto_config_v8") || localStorage.getItem("delicias_puerto_config_v7") || localStorage.getItem("delicias_puerto_config_v6");
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     if (parsed && typeof parsed === "object") {
+                        const eveningEnabled = parsed.eveningEnabled !== undefined ? Boolean(parsed.eveningEnabled) : fallback.eveningEnabled;
                         const mergedBiz = migrateLegacySchedule({ ...fallback.business, ...(parsed.business || {}) });
-                        const validMenus = Array.isArray(parsed.menus) ? parsed.menus : [];
-                        const validEvening = Array.isArray(parsed.eveningMenus) ? parsed.eveningMenus : [];
-                        const eveningEnabled = parsed.eveningEnabled !== undefined ? Boolean(parsed.eveningEnabled) : true;
-                        const cfg = {
-                            activeShift: "lunch",
+                        const validMenus = Array.isArray(parsed.menus) && parsed.menus.length > 0 ? parsed.menus : fallback.menus;
+                        const validEvening = Array.isArray(parsed.eveningMenus) && parsed.eveningMenus.length > 0 ? parsed.eveningMenus : fallback.eveningMenus;
+                        return {
+                            activeShift: eveningEnabled ? (parsed.activeShift || fallback.activeShift) : "lunch",
                             eveningEnabled,
                             adminPinHash: parsed.adminPinHash || fallback.adminPinHash,
                             sheetsWebhookUrl: parsed.sheetsWebhookUrl !== undefined ? parsed.sheetsWebhookUrl : fallback.sheetsWebhookUrl,
@@ -1107,40 +1195,12 @@
                             menus: validMenus,
                             eveningMenus: validEvening
                         };
-                        cfg.activeShift = resolveInitialShiftForVisitor(cfg);
-                        return cfg;
                     }
                 }
             } catch (e) {
                 console.warn("No se pudo leer localStorage:", e);
             }
-            fallback.activeShift = detectShiftByChileTime();
             return fallback;
-        }
-
-        function renderMenuLoadingSkeleton() {
-            const container = document.getElementById("menu-container");
-            if (!container) return;
-            container.innerHTML = `
-                <div class="space-y-4">
-                    <div class="flex items-center justify-between border-b border-sand-200 pb-2">
-                        <span class="text-xs font-extrabold text-navy-900 uppercase tracking-widest flex items-center gap-2">
-                            <i class="fa-solid fa-spinner fa-spin text-gold-600"></i>
-                            Cargando carta actualizada desde Google Sheets...
-                        </span>
-                    </div>
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
-                        ${Array.from({ length: 4 }, () => `
-                            <div class="bg-white rounded-2xl p-4 border border-sand-200 shadow-2xs animate-pulse space-y-3">
-                                <div class="h-3 w-20 bg-sand-200 rounded"></div>
-                                <div class="h-4 w-3/4 bg-sand-200 rounded"></div>
-                                <div class="h-3 w-full bg-sand-100 rounded"></div>
-                                <div class="h-4 w-24 bg-sand-200 rounded"></div>
-                            </div>
-                        `).join("")}
-                    </div>
-                </div>
-            `;
         }
 
         function loadOrdersRepository() {
@@ -1183,7 +1243,7 @@
             setTextIfExists("metric-total-visits", formatted);
         }
 
-        async function fetchWithTimeout(url, options = {}, timeoutMs = 3500) {
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
             const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
             const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
             try {
@@ -1222,7 +1282,7 @@
                     method: "GET",
                     cache: "no-store",
                     redirect: "follow"
-                }, 3500);
+                }, 4000);
                 if (res && res.ok) {
                     const data = await res.json();
                     if (data && data.ok && typeof data.visits === "number" && data.visits >= siteVisitsCount) {
@@ -1254,7 +1314,7 @@
         }
 
         function isEveningShift() {
-            return appConfig.activeShift === "evening";
+            return appConfig.eveningEnabled === true && appConfig.activeShift === "evening";
         }
 
         function getActiveMenus() {
@@ -1375,9 +1435,7 @@
 
             const lunchTab = document.getElementById("shift-tab-lunch");
             const eveningTab = document.getElementById("shift-tab-evening");
-            const hasEveningItems = Array.isArray(appConfig.eveningMenus) && appConfig.eveningMenus.some(m => m && m.active !== false);
-            const isEveningEnabled = appConfig.eveningEnabled === true || hasEveningItems;
-
+            const isEveningEnabled = appConfig.eveningEnabled === true;
             if (lunchTab && eveningTab) {
                 const tabsWrapper = lunchTab.parentElement;
                 if (tabsWrapper) {
@@ -1413,15 +1471,11 @@
             handleSearchInput("");
         }
 
-        function switchShift(shiftName, isManualClick = false) {
+        function switchShift(shiftName) {
             if (shiftName !== "lunch" && shiftName !== "evening") return;
-            const hasEveningItems = Array.isArray(appConfig.eveningMenus) && appConfig.eveningMenus.some(m => m && m.active !== false);
-            if (shiftName === "evening" && appConfig.eveningEnabled !== true && !hasEveningItems) {
-                showToast("Carta Tarde no disponible");
+            if (shiftName === "evening" && appConfig.eveningEnabled !== true) {
+                showToast("Carta Tarde deshabilitada temporalmente");
                 return;
-            }
-            if (isManualClick) {
-                userManuallySelectedShift = true;
             }
             if (appConfig.activeShift !== shiftName && cart.length > 0) {
                 cart = [];
@@ -1678,24 +1732,12 @@
             });
 
             if (filteredItems.length === 0) {
-                const otherShift = isEveningShift() ? "lunch" : "evening";
-                const otherShiftLabel = isEveningShift() ? "Ver Almuerzo" : "Ver Carta Tarde";
-                const otherHasItems = isEveningShift()
-                    ? (Array.isArray(appConfig.menus) && appConfig.menus.some(m => m && m.active !== false))
-                    : (Array.isArray(appConfig.eveningMenus) && appConfig.eveningMenus.some(m => m && m.active !== false));
-
                 container.innerHTML = `
-                    <div class="bg-white rounded-2xl p-8 text-center border border-sand-200 space-y-3">
+                    <div class="bg-white rounded-2xl p-8 text-center border border-sand-200 space-y-2">
                         <i class="fa-solid fa-utensils text-slate-300 text-3xl"></i>
-                        <p class="text-sm font-bold text-navy-900">No encontramos platos disponibles en este turno</p>
-                        <p class="text-xs text-slate-500">Prueba cambiando de turno arriba, limpiando el buscador o recargando desde Google Sheets.</p>
-                        <div class="pt-1 flex flex-wrap items-center justify-center gap-2">
-                            ${q ? `<button type="button" onclick="clearMenuSearch()" class="inline-flex items-center gap-1.5 text-xs font-bold bg-navy-900 text-white px-4 py-2 rounded-xl">Ver toda la carta</button>` : ""}
-                            ${otherHasItems ? `<button type="button" onclick="switchShift('${otherShift}', true)" class="inline-flex items-center gap-1.5 text-xs font-bold bg-gold-500 text-navy-950 px-4 py-2 rounded-xl">${otherShiftLabel}</button>` : ""}
-                            <button type="button" onclick="retryCloudLoad()" class="inline-flex items-center gap-1.5 text-xs font-bold bg-sand-100 hover:bg-sand-200 text-navy-900 border border-sand-200 px-4 py-2 rounded-xl">
-                                <i class="fa-solid fa-rotate text-gold-600"></i> Reintentar carga
-                            </button>
-                        </div>
+                        <p class="text-sm font-bold text-navy-900">No encontramos platos con ese criterio</p>
+                        <p class="text-xs text-slate-500">Prueba limpiando el buscador o seleccionando otra categoría.</p>
+                        ${q ? `<button type="button" onclick="clearMenuSearch()" class="mt-2 inline-flex items-center gap-1.5 text-xs font-bold bg-navy-900 text-white px-4 py-2 rounded-xl">Ver toda la carta</button>` : ""}
                     </div>
                 `;
                 return;
@@ -2516,6 +2558,7 @@
                 document.getElementById("admin-shift-evening-btn").className = "px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-600";
                 document.getElementById("admin-evening-category-photos-box").classList.add("hidden");
             }
+            populateBulkPriceCategories();
             renderAdminItems();
         }
 
@@ -2524,7 +2567,71 @@
             if (!appConfig.eveningEnabled) {
                 appConfig.activeShift = "lunch";
             }
-            showToast(appConfig.eveningEnabled ? "Carta Tarde habilitada (recuerda Guardar Ajustes)" : "Carta Tarde ocultada (recuerda Guardar Ajustes)");
+            showToast(appConfig.eveningEnabled ? "Carta Tarde habilitada (recuerda Guardar Cambios)" : "Carta Tarde ocultada (recuerda Guardar Cambios)");
+        }
+
+        function populateBulkPriceCategories() {
+            const scopeSelect = document.getElementById("bulk-price-scope");
+            if (!scopeSelect) return;
+            const prev = scopeSelect.value;
+            const cats = [];
+            adminDraftMenus.forEach(item => {
+                const c = (item.category || "Fondos").trim();
+                if (!cats.includes(c)) cats.push(c);
+            });
+            scopeSelect.innerHTML = `<option value="__ALL__">Todo el turno (${adminDraftMenus.length} platos)</option>` +
+                cats.map(c => `<option value="${escapeHtml(c)}">Categoría: ${escapeHtml(c)}</option>`).join("");
+            if (prev && (prev === "__ALL__" || cats.includes(prev))) {
+                scopeSelect.value = prev;
+            }
+        }
+
+        function roundToNearest50(val) {
+            return Math.max(0, Math.round(val / 50) * 50);
+        }
+
+        function applyBulkPriceAdjustment() {
+            const scope = document.getElementById("bulk-price-scope").value;
+            const type = document.getElementById("bulk-price-type").value;
+            const rawVal = parseFloat(document.getElementById("bulk-price-value").value);
+
+            if (isNaN(rawVal) || rawVal === 0) {
+                showToast("Ingresa un valor válido (ej: 500, -500 o 10)");
+                return;
+            }
+
+            let updatedCount = 0;
+            adminDraftMenus.forEach(item => {
+                if (scope !== "__ALL__" && (item.category || "").trim() !== scope) return;
+                const current = parseInt(item.price, 10) || 0;
+                const next = type === "percent"
+                    ? roundToNearest50(current * (1 + rawVal / 100))
+                    : Math.max(0, current + Math.round(rawVal));
+                item.price = next;
+                updatedCount++;
+            });
+
+            renderAdminItems();
+            showToast(`Precios actualizados en ${updatedCount} platos (recuerda Guardar Cambios)`);
+        }
+
+        function moveAdminMenuItem(idx, direction) {
+            const targetIdx = idx + direction;
+            if (targetIdx < 0 || targetIdx >= adminDraftMenus.length) return;
+            const temp = adminDraftMenus[idx];
+            adminDraftMenus[idx] = adminDraftMenus[targetIdx];
+            adminDraftMenus[targetIdx] = temp;
+            renderAdminItems();
+        }
+
+        function sortAdminMenuByPrice(order) {
+            adminDraftMenus.sort((a, b) => {
+                const pa = parseInt(a.price, 10) || 0;
+                const pb = parseInt(b.price, 10) || 0;
+                return order === "asc" ? pa - pb : pb - pa;
+            });
+            renderAdminItems();
+            showToast(order === "asc" ? "Ordenado de menor a mayor precio" : "Ordenado de mayor a menor precio");
         }
 
         function switchAdminShift(shiftName) {
@@ -2555,13 +2662,13 @@
             appConfig.eveningUseCategoryPhotos = true;
             if (!appConfig.eveningCategoryPhotos) appConfig.eveningCategoryPhotos = { ...EVENING_CATEGORY_PHOTOS };
             updateEveningPhotoModeIndicator();
-            showToast("Fotos de sección activadas arriba de cada categoría (recuerda Guardar Ajustes)");
+            showToast("Fotos de sección activadas arriba de cada categoría (recuerda Guardar Cambios)");
         }
 
         function clearEveningCategoryPhotos() {
             appConfig.eveningUseCategoryPhotos = false;
             updateEveningPhotoModeIndicator();
-            showToast("Fotos de sección ocultadas en Carta Tarde (recuerda Guardar Ajustes)");
+            showToast("Fotos de sección ocultadas en Carta Tarde (recuerda Guardar Cambios)");
         }
 
         function closeAdminModal() {
@@ -2575,28 +2682,114 @@
             const activeCount = adminDraftMenus.filter(m => m.active !== false).length;
             container.innerHTML = `
                 <div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 px-1">
-                    <span>Sincronizados desde Excel: <strong class="text-navy-900">${activeCount}</strong> activos de <strong class="text-navy-900">${adminDraftMenus.length}</strong> en este turno</span>
+                    <span>Mostrando <strong class="text-navy-900">${activeCount}</strong> platos activos de <strong class="text-navy-900">${adminDraftMenus.length}</strong> en biblioteca</span>
                 </div>
-            ` + adminDraftMenus.map((item) => {
+            ` + adminDraftMenus.map((item, idx) => {
                 const isActive = item.active !== false;
                 const isSold = isDishSoldOut(item);
-                const codeText = item.code ? `[${escapeHtml(item.code)}] ` : "";
+                const usesSides = item.usesSideDishes === true;
+                const cleanAdminCode = normalizeMenuCode(item.code) || `Menú ${idx + 1}`;
+                const badgeLabel = adminEditingShift === "evening"
+                    ? `${escapeHtml(item.category || "Carta")} #${idx + 1}`
+                    : escapeHtml(cleanAdminCode);
                 return `
-                <div class="p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${isActive ? "bg-white border-sand-200" : "bg-slate-100/80 border-slate-200 opacity-70"}">
-                    <div class="min-w-0 flex-1">
-                        <p class="text-[10px] font-bold uppercase tracking-wider text-gold-600">${escapeHtml(item.category || "Carta")}</p>
-                        <p class="text-xs font-extrabold text-navy-900 truncate">${codeText}${escapeHtml(item.name)}</p>
-                        <p class="text-[11px] text-slate-500 truncate">${escapeHtml(item.description)}</p>
+                <div class="p-4 rounded-2xl border space-y-3 transition ${isActive ? "bg-white border-sand-200 shadow-2xs" : "bg-slate-100/80 border-slate-200 opacity-75"}">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-sand-100 pb-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-extrabold ${isActive ? "text-navy-900" : "text-slate-500"}">${badgeLabel}</span>
+                            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer px-2.5 py-0.5 rounded-full border ${isActive ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-200 text-slate-600 border-slate-300"}">
+                                <input type="checkbox" ${isActive ? "checked" : ""} onchange="updateAdminField(${idx}, 'active', this.checked)" class="accent-emerald-600">
+                                <span>${isActive ? "Visible hoy" : "Oculto"}</span>
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer px-2.5 py-0.5 rounded-full border ${isSold ? "bg-rose-100 text-rose-700 border-rose-300" : "bg-sand-50 text-slate-600 border-sand-200"}">
+                                <input type="checkbox" ${isSold ? "checked" : ""} onchange="updateAdminField(${idx}, 'soldOut', this.checked)" class="accent-rose-600">
+                                <span>Agotado</span>
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold cursor-pointer px-2.5 py-0.5 rounded-full border ${usesSides ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-sand-50 text-slate-600 border-sand-200"}">
+                                <input type="checkbox" ${usesSides ? "checked" : ""} onchange="updateAdminField(${idx}, 'usesSideDishes', this.checked)" class="accent-amber-600">
+                                <span>Acompañamientos</span>
+                            </label>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button type="button" onclick="moveAdminMenuItem(${idx}, -1)" ${idx === 0 ? "disabled" : ""} title="Subir posición" class="w-7 h-7 rounded-lg bg-sand-100 hover:bg-sand-200 disabled:opacity-35 text-navy-900 text-xs flex items-center justify-center">
+                                <i class="fa-solid fa-arrow-up"></i>
+                            </button>
+                            <button type="button" onclick="moveAdminMenuItem(${idx}, 1)" ${idx === adminDraftMenus.length - 1 ? "disabled" : ""} title="Bajar posición" class="w-7 h-7 rounded-lg bg-sand-100 hover:bg-sand-200 disabled:opacity-35 text-navy-900 text-xs flex items-center justify-center">
+                                <i class="fa-solid fa-arrow-down"></i>
+                            </button>
+                            <button type="button" onclick="adminRemoveMenuItem(${idx})" class="text-[11px] text-rose-600 hover:underline font-semibold ml-1.5">
+                                Eliminar
+                            </button>
+                        </div>
                     </div>
-                    <div class="text-right shrink-0 space-y-1">
-                        <p class="text-xs font-extrabold text-navy-900">${formatCLP(item.price)}</p>
-                        <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${isSold ? "bg-rose-100 text-rose-700" : (isActive ? "bg-emerald-50 text-emerald-700" : "bg-slate-200 text-slate-600")}">
-                            ${isSold ? "Agotado" : (isActive ? "Activo" : "Oculto")}
-                        </span>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Nombre del Plato</label>
+                            <input type="text" value="${escapeHtml(item.name)}" onchange="updateAdminField(${idx}, 'name', this.value)" class="w-full bg-sand-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Precio ($)</label>
+                            <input type="number" value="${item.price}" onchange="updateAdminField(${idx}, 'price', parseInt(this.value || '0', 10))" class="w-full bg-sand-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Descripción</label>
+                        <input type="text" value="${escapeHtml(item.description)}" onchange="updateAdminField(${idx}, 'description', this.value)" class="w-full bg-sand-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs">
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Categoría / Sección</label>
+                            <input type="text" value="${escapeHtml(item.category || "Fondos")}" onchange="updateAdminField(${idx}, 'category', this.value)" class="w-full bg-sand-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">Imagen individual (opcional)</label>
+                            <input type="text" value="${escapeHtml(item.image || "")}" placeholder="imagen/dia/menu1.jpg o vacío" onchange="updateAdminField(${idx}, 'image', this.value)" class="w-full bg-sand-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs">
+                        </div>
                     </div>
                 </div>
             `;
             }).join("");
+        }
+
+        function updateAdminField(idx, field, value) {
+            adminDraftMenus[idx][field] = value;
+            if (field === "active" || field === "category" || field === "soldOut" || field === "usesSideDishes") {
+                populateBulkPriceCategories();
+                renderAdminItems();
+            }
+        }
+
+        function adminToggleAllActive(state) {
+            adminDraftMenus.forEach(item => { item.active = state; });
+            renderAdminItems();
+            showToast(state ? "Todos los platos del turno activados" : "Todos los platos ocultados");
+        }
+
+        function adminAddMenuItem() {
+            const nextNum = adminDraftMenus.length + 1;
+            const isEve = adminEditingShift === "evening";
+            adminDraftMenus.push({
+                id: `menu-custom-${Date.now()}`,
+                code: isEve ? "" : String(nextNum),
+                category: isEve ? "Burguers Especialidad" : "Fondos",
+                name: "Nuevo plato del día",
+                description: "Descripción del plato.",
+                price: isEve ? 8500 : 5500,
+                active: true,
+                soldOut: false,
+                usesSideDishes: false,
+                image: "",
+                optionsLabel: "",
+                options: []
+            });
+            populateBulkPriceCategories();
+            renderAdminItems();
+        }
+
+        function adminRemoveMenuItem(idx) {
+            adminDraftMenus.splice(idx, 1);
+            populateBulkPriceCategories();
+            renderAdminItems();
         }
 
         function saveAdminChanges() {
@@ -2611,14 +2804,27 @@
                 appConfig.activeShift = "lunch";
             }
 
+            const normalizedDraft = adminDraftMenus.map(item => ({
+                ...item,
+                code: item.code ? normalizeMenuCode(item.code) : "",
+                name: (item.name || "").trim() || "Plato del día",
+                category: (item.category || "").trim() || (adminEditingShift === "evening" ? "Carta Tarde" : "Fondos"),
+                price: parseInt(item.price, 10) || 0,
+                active: item.active !== false,
+                soldOut: Boolean(item.soldOut),
+                usesSideDishes: Boolean(item.usesSideDishes)
+            }));
+
             if (adminEditingShift === "evening") {
                 if (titleVal) appConfig.business.eveningMenuTitle = titleVal;
                 if (noteVal) appConfig.business.eveningMenuNote = noteVal;
                 if (hoursVal) appConfig.business.eveningDeliveryHours = hoursVal;
+                appConfig.eveningMenus = normalizedDraft;
             } else {
                 if (titleVal) appConfig.business.menuDate = titleVal;
                 if (noteVal) appConfig.business.menuDateNote = noteVal;
                 if (hoursVal) appConfig.business.deliveryHours = hoursVal;
+                appConfig.menus = normalizedDraft;
             }
 
             try {
@@ -2630,7 +2836,7 @@
             applyGeneralConfig();
             renderMenu();
             closeAdminModal();
-            showToast("Ajustes guardados (Carta protegida en Excel)");
+            showToast("Cambios guardados y sincronizados en la nube");
         }
 
         function exportMenuConfigJSON() {
@@ -2656,7 +2862,25 @@
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            showToast("Carta JSON exportada");
+            showToast("Carta JSON exportada para subir a GitHub");
+        }
+
+        function resetDefaultMenu() {
+            const keptWebhook = appConfig.sheetsWebhookUrl;
+            const keptPinHash = appConfig.adminPinHash;
+            appConfig = JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
+            appConfig.sheetsWebhookUrl = keptWebhook;
+            appConfig.adminPinHash = keptPinHash;
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
+            } catch (e) {}
+            publishConfigToCloudSheet();
+            activeCategory = "all";
+            applyGeneralConfig();
+            renderMenu();
+            closeAdminModal();
+            showToast("Carta restaurada a los valores originales");
         }
 
         function publishConfigToCloudSheet() {
@@ -2670,7 +2894,9 @@
                 params: appConfig.params,
                 sideDishes: appConfig.sideDishes,
                 business: appConfig.business,
-                deliveryZones: appConfig.deliveryZones
+                deliveryZones: appConfig.deliveryZones,
+                menus: appConfig.menus,
+                eveningMenus: appConfig.eveningMenus
             };
             try {
                 fetch(webhookUrl, {
@@ -2680,7 +2906,6 @@
                     headers: { "Content-Type": "text/plain;charset=utf-8" },
                     body: JSON.stringify({
                         action: "save_config",
-                        syncCarta: false,
                         config: sharedSnapshot
                     })
                 }).catch(() => {});
@@ -2692,11 +2917,11 @@
             if (!el) return;
             el.textContent = text;
             if (state === "ok") {
-                el.className = "text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full hover:border-emerald-400 transition";
+                el.className = "text-[10px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full";
             } else if (state === "warn") {
-                el.className = "text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full hover:border-amber-400 transition";
+                el.className = "text-[10px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full";
             } else {
-                el.className = "text-[10px] font-semibold text-slate-500 bg-white border border-sand-200 px-2 py-0.5 rounded-full hover:border-gold-500 transition";
+                el.className = "text-[10px] font-semibold text-slate-500 bg-white border border-sand-200 px-2 py-0.5 rounded-full";
             }
         }
 
@@ -2731,38 +2956,18 @@
             });
 
             return {
-                lunch: nextLunch,
-                evening: nextEvening
+                lunch: nextLunch.length > 0 ? nextLunch : currentLunch,
+                evening: nextEvening.length > 0 ? nextEvening : currentEvening
             };
-        }
-
-        function retryCloudLoad() {
-            cloudLoadFinished = false;
-            renderMenuLoadingSkeleton();
-            loadSharedConfigFromCloud();
         }
 
         async function loadSharedConfigFromCloud() {
             const webhookUrl = (appConfig.sheetsWebhookUrl || "").trim();
             if (!webhookUrl) {
-                cloudLoadFinished = true;
                 updatePublicSyncBadge("Modo local", "warn");
-                applyGeneralConfig();
-                renderMenu();
                 return;
             }
-            updatePublicSyncBadge("Cargando carta...", "loading");
-
-            // Salvavidas estricto: si en 4 segundos no responde la red/VPN, desbloquea la vista automáticamente
-            const safetyWatchdog = setTimeout(() => {
-                if (!cloudLoadFinished) {
-                    cloudLoadFinished = true;
-                    applyGeneralConfig();
-                    renderMenu();
-                    updatePublicSyncBadge("Reintentar carta", "warn");
-                }
-            }, 4000);
-
+            updatePublicSyncBadge("Sincronizando...", "loading");
             try {
                 const sep = webhookUrl.includes("?") ? "&" : "?";
                 let data = null;
@@ -2771,7 +2976,7 @@
                         method: "GET",
                         cache: "no-store",
                         redirect: "follow"
-                    }, 3500);
+                    }, 4500);
                     if (resCfg && resCfg.ok) {
                         data = await resCfg.json();
                     }
@@ -2784,17 +2989,15 @@
                         method: "GET",
                         cache: "no-store",
                         redirect: "follow"
-                    }, 3500);
+                    }, 4500);
                     if (resAll && resAll.ok) {
                         data = await resAll.json();
                     }
                 }
 
-                clearTimeout(safetyWatchdog);
-                cloudLoadFinished = true;
-
                 if (data && data.ok) {
                     const remote = (data.config && typeof data.config === "object") ? data.config : {};
+                    const remoteEveningEnabled = remote.eveningEnabled !== undefined ? Boolean(remote.eveningEnabled) : appConfig.eveningEnabled;
                     const remoteZones = DEFAULT_ZONES.map(z => ({ ...z }));
                     const mergedRemoteBiz = migrateLegacySchedule(remote.business ? { ...appConfig.business, ...remote.business } : appConfig.business);
 
@@ -2812,16 +3015,14 @@
                         ? data.sideDishes
                         : (Array.isArray(remote.sideDishes) && remote.sideDishes.length > 0 ? remote.sideDishes : appConfig.sideDishes);
 
-                    const rawLunch = Array.isArray(remote.menus) ? remote.menus : appConfig.menus;
-                    const rawEvening = Array.isArray(remote.eveningMenus) ? remote.eveningMenus : appConfig.eveningMenus;
+                    const rawLunch = Array.isArray(remote.menus) && remote.menus.length > 0 ? remote.menus : appConfig.menus;
+                    const rawEvening = Array.isArray(remote.eveningMenus) && remote.eveningMenus.length > 0 ? remote.eveningMenus : appConfig.eveningMenus;
                     const mergedCarta = mergeSheetCartaIntoMenus(data.carta, rawLunch, rawEvening);
 
-                    const hasEveningItems = Array.isArray(mergedCarta.evening) && mergedCarta.evening.some(m => m && m.active !== false);
-                    const remoteEveningEnabled = remote.eveningEnabled !== undefined ? Boolean(remote.eveningEnabled) : hasEveningItems;
-
-                    const nextCfg = {
+                    appConfig = {
                         ...appConfig,
                         eveningEnabled: remoteEveningEnabled,
+                        activeShift: remoteEveningEnabled ? (remote.activeShift || appConfig.activeShift) : "lunch",
                         eveningUseCategoryPhotos: remote.eveningUseCategoryPhotos !== undefined ? Boolean(remote.eveningUseCategoryPhotos) : appConfig.eveningUseCategoryPhotos,
                         eveningCategoryPhotos: remote.eveningCategoryPhotos ? { ...EVENING_CATEGORY_PHOTOS, ...remote.eveningCategoryPhotos } : appConfig.eveningCategoryPhotos,
                         params: mergedParams,
@@ -2831,34 +3032,20 @@
                         menus: mergedCarta.lunch,
                         eveningMenus: mergedCarta.evening
                     };
-
-                    if (!userManuallySelectedShift) {
-                        nextCfg.activeShift = resolveInitialShiftForVisitor(nextCfg);
-                    }
-
-                    appConfig = nextCfg;
-
                     if (typeof data.visits === "number" && data.visits > siteVisitsCount) {
                         saveSiteVisitsCount(data.visits);
                     }
                     try {
                         localStorage.setItem(STORAGE_KEY, JSON.stringify(appConfig));
                     } catch (e) {}
-
                     applyGeneralConfig();
                     renderMenu();
                     updatePublicSyncBadge("Nube al día", "ok");
                 } else {
-                    applyGeneralConfig();
-                    renderMenu();
-                    updatePublicSyncBadge("Reintentar carta", "warn");
+                    updatePublicSyncBadge("Modo local", "warn");
                 }
             } catch (e) {
-                clearTimeout(safetyWatchdog);
-                cloudLoadFinished = true;
-                applyGeneralConfig();
-                renderMenu();
-                updatePublicSyncBadge("Reintentar carta", "warn");
+                updatePublicSyncBadge("Modo local", "warn");
             }
         }
 
@@ -3059,8 +3246,8 @@
                     seenSrc.add(resolved);
                     candidates.push({
                         src: resolved,
-                        title: item.category || item.name,
-                        subtitle: "Carta Tarde",
+                        title: item.name,
+                        subtitle: item.category || "Carta Tarde",
                         price: item.price,
                         shift: "evening",
                         shiftLabel: "Carta Tarde",
@@ -3239,16 +3426,10 @@
 
             try {
                 applyGeneralConfig();
+                renderMenu();
                 updateUI();
             } catch (e) {
-                console.error("Error inicializando UI:", e);
-            }
-
-            const hasWebhook = Boolean((appConfig.sheetsWebhookUrl || "").trim());
-            if (hasWebhook) {
-                renderMenuLoadingSkeleton();
-            } else {
-                renderMenu();
+                console.error("Error renderizando carta local:", e);
             }
 
             try {
@@ -3256,8 +3437,7 @@
                 loadSharedConfigFromCloud();
             } catch (e) {
                 console.error("Error sincronizando con la nube:", e);
-                renderMenu();
-                updatePublicSyncBadge("Reintentar carta", "warn");
+                updatePublicSyncBadge("Modo local", "warn");
             }
         }
 

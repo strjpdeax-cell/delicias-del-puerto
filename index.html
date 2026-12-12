@@ -1169,6 +1169,24 @@
             return out;
         }
 
+
+        const EVENING_START_HOUR = 17;
+
+        function getShiftByConnectionHour() {
+            const currentHour = new Date().getHours();
+            return currentHour >= EVENING_START_HOUR ? "evening" : "lunch";
+        }
+
+        function ensureMenusPopulated(primaryList, fallbackList) {
+            if (Array.isArray(primaryList) && primaryList.length > 0) {
+                return primaryList;
+            }
+            if (Array.isArray(fallbackList) && fallbackList.length > 0) {
+                return JSON.parse(JSON.stringify(fallbackList));
+            }
+            return [];
+        }
+
         function loadConfig() {
             const fallback = JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
             try {
@@ -1176,12 +1194,16 @@
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     if (parsed && typeof parsed === "object") {
-                        const eveningEnabled = parsed.eveningEnabled !== undefined ? Boolean(parsed.eveningEnabled) : fallback.eveningEnabled;
+                        const timeShift = getShiftByConnectionHour();
                         const mergedBiz = migrateLegacySchedule({ ...fallback.business, ...(parsed.business || {}) });
-                        const validMenus = Array.isArray(parsed.menus) && parsed.menus.length > 0 ? parsed.menus : fallback.menus;
-                        const validEvening = Array.isArray(parsed.eveningMenus) && parsed.eveningMenus.length > 0 ? parsed.eveningMenus : fallback.eveningMenus;
+                        const validMenus = ensureMenusPopulated(parsed.menus, fallback.menus);
+                        const validEvening = ensureMenusPopulated(parsed.eveningMenus, fallback.eveningMenus);
+                        const eveningEnabled = timeShift === "evening"
+                            ? true
+                            : (parsed.eveningEnabled !== undefined ? Boolean(parsed.eveningEnabled) : fallback.eveningEnabled);
+                        const resolvedShift = timeShift === "evening" ? "evening" : "lunch";
                         return {
-                            activeShift: eveningEnabled ? (parsed.activeShift || fallback.activeShift) : "lunch",
+                            activeShift: resolvedShift,
                             eveningEnabled,
                             adminPinHash: parsed.adminPinHash || fallback.adminPinHash,
                             sheetsWebhookUrl: parsed.sheetsWebhookUrl !== undefined ? parsed.sheetsWebhookUrl : fallback.sheetsWebhookUrl,
@@ -1200,6 +1222,9 @@
             } catch (e) {
                 console.warn("No se pudo leer localStorage:", e);
             }
+            const defaultByTime = getShiftByConnectionHour();
+            fallback.activeShift = defaultByTime;
+            fallback.eveningEnabled = defaultByTime === "evening";
             return fallback;
         }
 
@@ -2997,7 +3022,10 @@
 
                 if (data && data.ok) {
                     const remote = (data.config && typeof data.config === "object") ? data.config : {};
-                    const remoteEveningEnabled = remote.eveningEnabled !== undefined ? Boolean(remote.eveningEnabled) : appConfig.eveningEnabled;
+                    const timeShift = getShiftByConnectionHour();
+                    const remoteEveningEnabled = timeShift === "evening"
+                        ? true
+                        : (remote.eveningEnabled !== undefined ? Boolean(remote.eveningEnabled) : appConfig.eveningEnabled);
                     const remoteZones = DEFAULT_ZONES.map(z => ({ ...z }));
                     const mergedRemoteBiz = migrateLegacySchedule(remote.business ? { ...appConfig.business, ...remote.business } : appConfig.business);
 
@@ -3015,22 +3043,24 @@
                         ? data.sideDishes
                         : (Array.isArray(remote.sideDishes) && remote.sideDishes.length > 0 ? remote.sideDishes : appConfig.sideDishes);
 
-                    const rawLunch = Array.isArray(remote.menus) && remote.menus.length > 0 ? remote.menus : appConfig.menus;
-                    const rawEvening = Array.isArray(remote.eveningMenus) && remote.eveningMenus.length > 0 ? remote.eveningMenus : appConfig.eveningMenus;
+                    const rawLunch = ensureMenusPopulated(remote.menus, ensureMenusPopulated(appConfig.menus, DEFAULT_APP_CONFIG.menus));
+                    const rawEvening = ensureMenusPopulated(remote.eveningMenus, ensureMenusPopulated(appConfig.eveningMenus, DEFAULT_APP_CONFIG.eveningMenus));
                     const mergedCarta = mergeSheetCartaIntoMenus(data.carta, rawLunch, rawEvening);
+                    const finalLunch = ensureMenusPopulated(mergedCarta.lunch, DEFAULT_APP_CONFIG.menus);
+                    const finalEvening = ensureMenusPopulated(mergedCarta.evening, DEFAULT_APP_CONFIG.eveningMenus);
 
                     appConfig = {
                         ...appConfig,
                         eveningEnabled: remoteEveningEnabled,
-                        activeShift: remoteEveningEnabled ? (remote.activeShift || appConfig.activeShift) : "lunch",
+                        activeShift: timeShift,
                         eveningUseCategoryPhotos: remote.eveningUseCategoryPhotos !== undefined ? Boolean(remote.eveningUseCategoryPhotos) : appConfig.eveningUseCategoryPhotos,
                         eveningCategoryPhotos: remote.eveningCategoryPhotos ? { ...EVENING_CATEGORY_PHOTOS, ...remote.eveningCategoryPhotos } : appConfig.eveningCategoryPhotos,
                         params: mergedParams,
                         sideDishes: mergedSides,
                         business: mergedRemoteBiz,
                         deliveryZones: remoteZones,
-                        menus: mergedCarta.lunch,
-                        eveningMenus: mergedCarta.evening
+                        menus: finalLunch,
+                        eveningMenus: finalEvening
                     };
                     if (typeof data.visits === "number" && data.visits > siteVisitsCount) {
                         saveSiteVisitsCount(data.visits);
@@ -3415,11 +3445,16 @@
         function initAppSafely() {
             try {
                 appConfig = loadConfig();
+                appConfig.menus = ensureMenusPopulated(appConfig.menus, DEFAULT_APP_CONFIG.menus);
+                appConfig.eveningMenus = ensureMenusPopulated(appConfig.eveningMenus, DEFAULT_APP_CONFIG.eveningMenus);
                 ordersRepository = loadOrdersRepository();
                 siteVisitsCount = loadSiteVisitsCount();
             } catch (e) {
                 console.error("Error cargando estado local:", e);
                 appConfig = JSON.parse(JSON.stringify(DEFAULT_APP_CONFIG));
+                const initialShift = getShiftByConnectionHour();
+                appConfig.activeShift = initialShift;
+                appConfig.eveningEnabled = initialShift === "evening";
                 ordersRepository = [];
                 siteVisitsCount = 0;
             }

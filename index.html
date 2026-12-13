@@ -2234,7 +2234,7 @@
             return orderRecord;
         }
 
-        function sendWhatsAppOrder() {
+        async function sendWhatsAppOrder() {
             const pickup = isPickupMode();
             const zoneSelect = document.getElementById("delivery-zone");
             const nameInput = document.getElementById("customer-name");
@@ -2243,9 +2243,13 @@
             const errorText = document.getElementById("form-error-text");
 
             if (!cloudSyncedOk) {
-                errorText.innerHTML = 'La carta está en <strong>Modo local</strong> y no se ha confirmado con la nube. <button type="button" onclick="retryCloudSyncFromBanner()" class="underline font-extrabold ml-1">Sincronizar ahora</button> antes de enviar el pedido.';
-                errorBox.classList.remove("hidden");
-                return;
+                showToast("Confirmando carta con la nube...");
+                const syncedNow = await loadSharedConfigFromCloud();
+                if (!syncedNow || !cloudSyncedOk) {
+                    errorText.innerHTML = 'La carta está en <strong>Modo local</strong> y no se ha confirmado con la nube. <button type="button" onclick="retryCloudSyncFromBanner()" class="underline font-extrabold ml-1">Sincronizar ahora</button> antes de enviar el pedido.';
+                    errorBox.classList.remove("hidden");
+                    return;
+                }
             }
 
             const activeList = getActiveMenus();
@@ -3061,39 +3065,48 @@
             };
         }
 
+        let cloudSyncInFlightPromise = null;
+
+        async function fetchCloudPayloadWithRetry(webhookUrl) {
+            const sep = webhookUrl.includes("?") ? "&" : "?";
+            const endpoints = [
+                `${webhookUrl}${sep}mode=config&t=${Date.now()}`,
+                `${webhookUrl}${sep}t=${Date.now()}`
+            ];
+            for (let attempt = 0; attempt < 2; attempt++) {
+                for (const url of endpoints) {
+                    try {
+                        const res = await fetchWithTimeout(`${url}&r=${attempt}`, {
+                            method: "GET",
+                            cache: "no-store",
+                            redirect: "follow"
+                        }, 8500);
+                        if (res && res.ok) {
+                            const json = await res.json();
+                            if (json && json.ok) return json;
+                        }
+                    } catch (err) {
+                        // Reintenta en siguiente endpoint o segundo intento
+                    }
+                }
+            }
+            return null;
+        }
+
         async function loadSharedConfigFromCloud() {
             const webhookUrl = (appConfig.sheetsWebhookUrl || "").trim();
             if (!webhookUrl) {
                 updatePublicSyncBadge("Modo local", "warn");
-                return;
+                return false;
             }
-            updatePublicSyncBadge("Sincronizando...", "loading");
-            try {
-                const sep = webhookUrl.includes("?") ? "&" : "?";
-                let data = null;
-                try {
-                    const resCfg = await fetchWithTimeout(`${webhookUrl}${sep}mode=config&t=${Date.now()}`, {
-                        method: "GET",
-                        cache: "no-store",
-                        redirect: "follow"
-                    }, 4500);
-                    if (resCfg && resCfg.ok) {
-                        data = await resCfg.json();
-                    }
-                } catch (firstErr) {
-                    data = null;
-                }
+            if (cloudSyncInFlightPromise) {
+                return cloudSyncInFlightPromise;
+            }
 
-                if (!data || !data.ok) {
-                    const resAll = await fetchWithTimeout(`${webhookUrl}${sep}t=${Date.now()}`, {
-                        method: "GET",
-                        cache: "no-store",
-                        redirect: "follow"
-                    }, 4500);
-                    if (resAll && resAll.ok) {
-                        data = await resAll.json();
-                    }
-                }
+            cloudSyncInFlightPromise = (async () => {
+                updatePublicSyncBadge("Sincronizando...", "loading");
+                try {
+                    const data = await fetchCloudPayloadWithRetry(webhookUrl);
 
                 if (data && data.ok) {
                     const remote = (data.config && typeof data.config === "object") ? data.config : {};
@@ -3146,12 +3159,20 @@
                     applyGeneralConfig();
                     renderMenu();
                     updatePublicSyncBadge("Nube al día", "ok");
+                    return true;
                 } else {
                     updatePublicSyncBadge("Modo local", "warn");
+                    return false;
                 }
-            } catch (e) {
-                updatePublicSyncBadge("Modo local", "warn");
-            }
+                } catch (e) {
+                    updatePublicSyncBadge("Modo local", "warn");
+                    return false;
+                } finally {
+                    cloudSyncInFlightPromise = null;
+                }
+            })();
+
+            return cloudSyncInFlightPromise;
         }
 
         function syncAboutLocation() {
@@ -3557,6 +3578,18 @@
         } else {
             initAppSafely();
         }
+
+        document.addEventListener("visibilitychange", function () {
+            if (!document.hidden && (appConfig.sheetsWebhookUrl || "").trim()) {
+                loadSharedConfigFromCloud();
+            }
+        });
+
+        window.addEventListener("pageshow", function () {
+            if ((appConfig.sheetsWebhookUrl || "").trim()) {
+                loadSharedConfigFromCloud();
+            }
+        });
     </script>
 </body>
 </html>
